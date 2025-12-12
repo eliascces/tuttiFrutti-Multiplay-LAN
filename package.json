@@ -1,0 +1,16 @@
+{
+  "name": "tutifruti-multiplayer",
+  "version": "1.0.0",
+  "description": "Tutifruti Online - Juego de palabras multijugador",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["tutifruti", "game", "multiplayer", "websocket"],
+  "author": "Tu Nombre",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.14.2"
+  }
+}   

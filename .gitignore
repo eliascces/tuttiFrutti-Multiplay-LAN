@@ -1,0 +1,117 @@
+# Dependencias de Node.js - EXCLUIR
+node_modules/
+
+# PERO INCLUIR:
+# package-lock.json    <- ¡IMPORTANTE! SÍ debe ir en el repo
+# package.json         <- ¡IMPORTANTE! SÍ debe ir en el repo
+
+# Logs de npm/yarn
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Entornos y variables de entorno
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*
+
+# Archivos de configuración local
+config.local.json
+settings.local.json
+.local-*
+
+# Directorios de coverage
+coverage/
+.nyc_output
+
+# Directorios de build
+dist/
+build/
+out/
+
+# Editor e IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.code-workspace
+
+# Archivos del sistema
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Archivos de usuario
+*.user
+*.suo
+*.userosscache
+
+# Archivos de caché
+.cache/
+.tmp/
+temp/
+
+# Archivos de sesión/sockets
+*.pid
+*.seed
+*.pid.lock
+*.sock
+
+# Archivos de backup
+*.bak
+*.backup
+*.old
+
+# Archivos generados automáticamente
+*.log
+*.tmp
+
+# ngrok / localtunnel
+ngrok.yml
+.lt/
+.ngrok/
+
+# Archivos del sistema operativo
+# ===============================
+
+# Windows
+[Cc]ache/
+[Cc]ache.db
+$RECYCLE.BIN/
+
+# macOS
+.AppleDouble
+.LSOverride
+Icon
+.Spotlight-V100
+.Trashes
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# Archivos de pruebas
+/test-results/
+/coverage/
+/junit.xml
+/nyc-output/
+
+# Archivos de configuración de CI/CD
+.circleci/
+.travis.yml
+.gitlab-ci.yml
+.github/
+!.github/workflows/  # Pero sí incluir workflows si los tienes
