@@ -1,4 +1,6 @@
-# 🎮 Tutifruti Online - Juego Multijugador en LAN
+# Tutifruti
+
+La versión inicial permite practicar en el navegador. El modo LAN se construye en las siguientes etapas.
 Todas las recomendaciones son muy bienvenidas, Trate de documentar y comentar cada linea para dar un mejor entendimiento.
 
 Un juego de palabras multijugador estilo "Stop" o "Scattergories" que funciona en tu red local. Perfecto para fiestas, reuniones familiares o clases.
