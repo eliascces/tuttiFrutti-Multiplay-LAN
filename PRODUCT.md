@@ -13,3 +13,8 @@ Crea una sala, comparte dirección y código y ajusta las reglas mientras espera
 ## Invitado
 
 Entra con un nombre y el código. Puede distinguir una sala llena, inexistente o iniciada. Si se corta la conexión, vuelve a su sesión y recupera el borrador guardado.
+
+
+## Alcance
+
+Dos a ocho personas por sala dentro de la misma red. Las sesiones quedan en memoria del equipo anfitrión. La práctica individual funciona de forma independiente de la conexión con una sala.
