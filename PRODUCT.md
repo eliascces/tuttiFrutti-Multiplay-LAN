@@ -8,3 +8,8 @@ Juego de palabras para el navegador. El recorrido individual pasa por categoría
 ## Anfitrión
 
 Crea una sala, comparte dirección y código y ajusta las reglas mientras espera. Puede iniciar cuando hay dos personas o más y todos confirmaron que están listos.
+
+
+## Invitado
+
+Entra con un nombre y el código. Puede distinguir una sala llena, inexistente o iniciada. Si se corta la conexión, vuelve a su sesión y recupera el borrador guardado.
