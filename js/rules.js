@@ -14,3 +14,9 @@ export const CATEGORIES = [
 
 export const DEFAULT_SECONDS = 120;
 export const DEFAULT_CATEGORIES = CATEGORIES.slice(0, 6).map(category => category.id);
+
+
+export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVYZ";
+export function pickLetter(random = Math.random) {
+  return LETTERS[Math.floor(random() * LETTERS.length)];
+}

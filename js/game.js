@@ -1,4 +1,4 @@
-import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS } from "./rules.js";
+import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, pickLetter } from "./rules.js";
 
 export class Game {
     constructor(containerId) {
@@ -333,8 +333,7 @@ export class Game {
     }
     
     generateNewLetter() {
-        const letters = 'ABCDEFGHIJKLMNOPQRSTUVYZ'; // Sin Ñ, W, X
-        this.currentLetter = letters[Math.floor(Math.random() * letters.length)];
+        this.currentLetter = pickLetter();
         
         // Actualizar display
         document.getElementById('current-letter').textContent = this.currentLetter;
