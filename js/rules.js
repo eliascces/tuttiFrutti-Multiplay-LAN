@@ -10,3 +10,7 @@ export const CATEGORIES = [
     { id: 'movie', label: 'Película/Serie', example: 'Avatar' },
     { id: 'brand', label: 'Marca', example: 'Adidas' }
 ];
+
+
+export const DEFAULT_SECONDS = 120;
+export const DEFAULT_CATEGORIES = CATEGORIES.slice(0, 6).map(category => category.id);

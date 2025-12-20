@@ -1,4 +1,4 @@
-import { CATEGORIES } from "./rules.js";
+import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS } from "./rules.js";
 
 export class Game {
     constructor(containerId) {
@@ -7,7 +7,7 @@ export class Game {
         // Estado del juego
         this.selectedCategories = [];
         this.currentLetter = '';
-        this.timeLeft = 120;
+        this.timeLeft = DEFAULT_SECONDS;
         this.timer = null;
         this.isPlaying = false;
         this.playerAnswers = {};
@@ -270,7 +270,7 @@ export class Game {
     
     loadDefaultCategories() {
         // Cargar categorías por defecto (primeras 6)
-        this.selectedCategories = this.categories.slice(0, 6).map(cat => cat.id);
+        this.selectedCategories = [...DEFAULT_CATEGORIES];
     }
     
     //  MÉTODOS DE CONTROL DE PANTALLAS 
@@ -417,7 +417,7 @@ export class Game {
         const timeDisplay = document.getElementById('time-left');
         
         // Resetear tiempo
-        this.timeLeft = 120;
+        this.timeLeft = DEFAULT_SECONDS;
         timeDisplay.textContent = this.timeLeft;
         
         // Resetear color
