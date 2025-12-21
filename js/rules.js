@@ -17,6 +17,10 @@ export const DEFAULT_CATEGORIES = CATEGORIES.slice(0, 6).map(category => categor
 
 
 export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVYZ";
-export function pickLetter(random = Math.random) {
-  return LETTERS[Math.floor(random() * LETTERS.length)];
+export function letterDeck(random = Math.random) {
+  let remaining = [];
+  return () => {
+    if (!remaining.length) remaining = [...LETTERS];
+    return remaining.splice(Math.floor(random() * remaining.length), 1)[0];
+  };
 }

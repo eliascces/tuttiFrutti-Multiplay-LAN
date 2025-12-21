@@ -1,4 +1,4 @@
-import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, pickLetter } from "./rules.js";
+import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck } from "./rules.js";
 
 export class Game {
     constructor(containerId) {
@@ -7,6 +7,7 @@ export class Game {
         // Estado del juego
         this.selectedCategories = [];
         this.currentLetter = '';
+        this.pickLetter = letterDeck();
         this.timeLeft = DEFAULT_SECONDS;
         this.timer = null;
         this.isPlaying = false;
@@ -333,7 +334,7 @@ export class Game {
     }
     
     generateNewLetter() {
-        this.currentLetter = pickLetter();
+        this.currentLetter = this.pickLetter();
         
         // Actualizar display
         document.getElementById('current-letter').textContent = this.currentLetter;
