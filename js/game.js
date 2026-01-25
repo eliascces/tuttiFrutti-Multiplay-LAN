@@ -1,4 +1,4 @@
-import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck } from "./rules.js";
+import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck, wordKey } from "./rules.js";
 
 export class Game {
     constructor(containerId) {
@@ -410,7 +410,7 @@ export class Game {
     }
     
     saveAnswer(category, answer) {
-        this.playerAnswers[category] = answer.trim().toUpperCase();
+        this.playerAnswers[category] = wordKey(answer);
     }
     
     startTimer() {

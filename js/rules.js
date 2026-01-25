@@ -24,3 +24,12 @@ export function letterDeck(random = Math.random) {
     return remaining.splice(Math.floor(random() * remaining.length), 1)[0];
   };
 }
+
+
+export function cleanText(value) {
+  return typeof value === "string" ? value.trim().replace(/\s+/gu, " ") : "";
+}
+
+export function wordKey(value) {
+  return cleanText(value).toLocaleUpperCase("es");
+}
