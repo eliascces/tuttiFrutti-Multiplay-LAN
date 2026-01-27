@@ -31,5 +31,6 @@ export function cleanText(value) {
 }
 
 export function wordKey(value) {
-  return cleanText(value).toLocaleUpperCase("es");
+  return cleanText(value).normalize("NFC").toLocaleUpperCase("es")
+    .split("Ñ").map(part => part.normalize("NFD").replace(/\p{M}/gu, "")).join("Ñ");
 }
