@@ -1,4 +1,4 @@
-import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck, wordKey } from "./rules.js";
+import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck, wordKey, validateWord } from "./rules.js";
 
 export class Game {
     constructor(containerId) {
@@ -390,7 +390,7 @@ export class Game {
                 
                 // Validación visual básica
                 const answer = e.target.value.trim().toUpperCase();
-                if (answer && answer.startsWith(this.currentLetter)) {
+                if (answer && validateWord(answer, this.currentLetter).valid) {
                     input.style.backgroundColor = '#e7f7e7';
                     input.style.borderColor = '#28a745';
                 } else if (answer) {
@@ -466,7 +466,7 @@ export class Game {
         
         // Versión simple: 10 puntos por cada respuesta válida
         Object.values(this.playerAnswers).forEach(answer => {
-            if (answer && answer.startsWith(this.currentLetter)) {
+            if (answer && validateWord(answer, this.currentLetter).valid) {
                 this.score += 10;
             }
         });
@@ -549,7 +549,7 @@ export class Game {
         this.selectedCategories.forEach(categoryId => {
             const category = this.categories.find(c => c.id === categoryId);
             const answer = this.playerAnswers[categoryId] || '-';
-            const isValid = answer !== '-' && answer.startsWith(this.currentLetter);
+            const isValid = answer !== '-' && validateWord(answer, this.currentLetter).valid;
             const points = isValid ? 10 : 0;
             
             const row = document.createElement('tr');
@@ -630,24 +630,7 @@ export class Game {
     
     // ==================== MÉTODOS DE VALIDACIÓN ====================
     validateAnswer(answer, letter) {
-        if (!answer || answer.trim() === '') {
-            return { valid: false, reason: 'Campo vacío' };
-        }
-        
-        const cleanAnswer = answer.trim().toUpperCase();
-        
-        if (!cleanAnswer.startsWith(letter)) {
-            return { 
-                valid: false, 
-                reason: `Debe empezar con "${letter}"` 
-            };
-        }
-        
-        if (cleanAnswer.length < 2) {
-            return { valid: false, reason: 'Muy corta' };
-        }
-        
-        return { valid: true, reason: 'Respuesta válida' };
+        return validateWord(answer, letter);
     }
     
     // ==================== MÉTODOS DE UTILIDAD ====================

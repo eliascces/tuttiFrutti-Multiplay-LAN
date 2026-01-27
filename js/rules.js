@@ -34,3 +34,12 @@ export function wordKey(value) {
   return cleanText(value).normalize("NFC").toLocaleUpperCase("es")
     .split("Ñ").map(part => part.normalize("NFD").replace(/\p{M}/gu, "")).join("Ñ");
 }
+
+
+export function validateWord(value, letter) {
+  const key = wordKey(value);
+  if (!key) return { valid: false, reason: "Campo vacío" };
+  if (!key.startsWith(letter)) return { valid: false, reason: "Debe empezar con " + letter };
+  if ([...key].length < 2) return { valid: false, reason: "Escribe al menos dos caracteres" };
+  return { valid: true, reason: "Coincide con la letra" };
+}
