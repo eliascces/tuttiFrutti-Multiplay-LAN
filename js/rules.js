@@ -43,3 +43,6 @@ export function validateWord(value, letter) {
   if ([...key].length < 2) return { valid: false, reason: "Escribe al menos dos caracteres" };
   return { valid: true, reason: "Coincide con la letra" };
 }
+
+
+export const practicePoints = (value, letter) => validateWord(value, letter).valid ? 10 : 0;

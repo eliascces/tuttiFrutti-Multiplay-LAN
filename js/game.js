@@ -1,4 +1,4 @@
-import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck, cleanText, validateWord } from "./rules.js";
+import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck, cleanText, validateWord, practicePoints } from "./rules.js";
 
 export class Game {
     constructor(containerId) {
@@ -456,14 +456,8 @@ export class Game {
     }
     
     calculateScore() {
-        this.score = 0;
-        
-        // Versión simple: 10 puntos por cada respuesta válida
-        Object.values(this.playerAnswers).forEach(answer => {
-            if (answer && validateWord(answer, this.currentLetter).valid) {
-                this.score += 10;
-            }
-        });
+        this.score = Object.values(this.playerAnswers)
+            .reduce((total, value) => total + practicePoints(value, this.currentLetter), 0);
     }
     
     showResults() {
