@@ -385,24 +385,18 @@ export class Game {
             input.dataset.category = categoryId;
             
             // Evento para guardar respuesta
-            input.addEventListener('input', (e) => {
-                this.saveAnswer(categoryId, e.target.value);
-                
-                // Validación visual básica
-                const answer = e.target.value.trim().toUpperCase();
-                if (answer && validateWord(answer, this.currentLetter).valid) {
-                    input.style.backgroundColor = '#e7f7e7';
-                    input.style.borderColor = '#28a745';
-                } else if (answer) {
-                    input.style.backgroundColor = '#ffeaea';
-                    input.style.borderColor = '#dc3545';
-                } else {
-                    input.style.backgroundColor = '';
-                    input.style.borderColor = '';
-                }
+            const feedback = document.createElement("span");
+            feedback.id = "feedback-" + categoryId;
+            input.setAttribute("aria-describedby", feedback.id);
+            input.addEventListener("input", () => {
+                this.saveAnswer(categoryId, input.value);
+                const verdict = validateWord(input.value, this.currentLetter);
+                input.setAttribute("aria-invalid", String(Boolean(input.value) && !verdict.valid));
+                feedback.textContent = input.value ? verdict.reason : "";
             });
             
             td.appendChild(input);
+            td.appendChild(feedback);
             row.appendChild(td);
         });
         
