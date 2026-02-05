@@ -46,3 +46,6 @@ export function validateWord(value, letter) {
 
 
 export const practicePoints = (value, letter) => validateWord(value, letter).valid ? 10 : 0;
+
+
+export const secondsLeft = (deadline, now = Date.now()) => Math.max(0, Math.ceil((deadline - now) / 1000));

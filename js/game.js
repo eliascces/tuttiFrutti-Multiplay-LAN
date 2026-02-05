@@ -1,4 +1,4 @@
-import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck, cleanText, validateWord, practicePoints } from "./rules.js";
+import { CATEGORIES, DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck, cleanText, validateWord, practicePoints, secondsLeft } from "./rules.js";
 
 export class Game {
     constructor(containerId) {
@@ -422,9 +422,9 @@ export class Game {
             clearInterval(this.timer);
         }
         
-        // Iniciar nuevo timer
+        const deadline = Date.now() + DEFAULT_SECONDS * 1000;
         this.timer = setInterval(() => {
-            this.timeLeft--;
+            this.timeLeft = secondsLeft(deadline);
             timeDisplay.textContent = this.timeLeft;
             
             // Cambiar color cuando quedan 30 segundos
