@@ -349,7 +349,9 @@ export class Game {
         const inputs = document.querySelectorAll('#answers-body input');
         inputs.forEach(input => {
             input.value = '';
-            input.style.backgroundColor = '';
+            input.removeAttribute("aria-invalid");
+            const status = document.getElementById(input.getAttribute("aria-describedby"));
+            if (status) status.textContent = "";
             input.style.borderColor = '';
         });
         
