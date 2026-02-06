@@ -7,10 +7,16 @@
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
-  "keywords": ["tutifruti", "game", "multiplayer", "websocket"],
+  "keywords": [
+    "tutifruti",
+    "game",
+    "multiplayer",
+    "websocket"
+  ],
   "author": "Tu Nombre",
   "license": "MIT",
   "dependencies": {
     "ws": "^8.14.2"
-  }
-}   
+  },
+  "type": "module"
+}
