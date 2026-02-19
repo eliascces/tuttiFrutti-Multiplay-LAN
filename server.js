@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { networkInterfaces } from "node:os";
 import { pathToFileURL } from "node:url";
+import { connectGame } from "./server/socket.js";
 import { serve } from "./server/http.js";
 
 export function createApp({ lan = false } = {}) {
@@ -13,7 +14,7 @@ export function createApp({ lan = false } = {}) {
     }
     void serve(req, res);
   });
-  return { server, addresses };
+  return { server, addresses, sockets: connectGame(server) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
