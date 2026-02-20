@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { cleanText, wordKey } from "../js/rules.js";
 
 export class RoomError extends Error {}
 
@@ -20,7 +21,10 @@ export function createLobby({ now = Date.now } = {}) {
   }
 
   function addPlayer(room, name, connection) {
-    const player = { id: randomUUID(), name: String(name ?? ""), connection, ready: false, total: 0 };
+    const label = cleanText(name);
+    requireRoom(label.length > 0 && [...label].length <= 24, "Escribe un nombre de 1 a 24 caracteres.");
+    requireRoom(![...room.players.values()].some(player => wordKey(player.name) === wordKey(label)), "Ese nombre ya se usa en la sala.");
+    const player = { id: randomUUID(), name: label, connection, ready: false, total: 0 };
     room.players.set(player.id, player);
     return player;
   }
