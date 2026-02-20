@@ -1,5 +1,5 @@
 import { WebSocketServer, WebSocket } from "ws";
-import { RoomError } from "./lobby.js";
+import { createLobby, RoomError } from "./lobby.js";
 
 export function send(socket, message) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
@@ -7,7 +7,15 @@ export function send(socket, message) {
 
 export function connectGame(server) {
   const sockets = new WebSocketServer({ server, path: "/socket", maxPayload: 8192 });
-  function dispatch() { throw new RoomError("Acción todavía no disponible."); }
+  const lobby = createLobby();
+  function dispatch(socket, request) {
+    if (request.type !== "create") throw new RoomError("Acción todavía no disponible.");
+    if (socket.player) throw new RoomError("Ya estás en una sala.");
+    const { room, player } = lobby.create(request.name, socket);
+    socket.player = player;
+    socket.room = room;
+    send(socket, { type: "session", code: room.code, id: player.id });
+  }
   sockets.on("connection", socket => {
     socket.on("error", () => socket.terminate());
     send(socket, { type: "hello", now: Date.now() });
