@@ -9,9 +9,9 @@ export function connectGame(server) {
   const sockets = new WebSocketServer({ server, path: "/socket", maxPayload: 8192 });
   const lobby = createLobby();
   function dispatch(socket, request) {
-    if (request.type !== "create") throw new RoomError("Acción todavía no disponible.");
+    if (!["create", "join"].includes(request.type)) throw new RoomError("Acción todavía no disponible.");
     if (socket.player) throw new RoomError("Ya estás en una sala.");
-    const { room, player } = lobby.create(request.name, socket);
+    const { room, player } = request.type === "create" ? lobby.create(request.name, socket) : lobby.join(request.code, request.name, socket);
     socket.player = player;
     socket.room = room;
     send(socket, { type: "session", code: room.code, id: player.id });

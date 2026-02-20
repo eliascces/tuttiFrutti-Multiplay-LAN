@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 export class RoomError extends Error {}
 
@@ -9,6 +9,15 @@ export function requireRoom(condition, message) {
 
 export function createLobby({ now = Date.now } = {}) {
   const rooms = new Map();
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+  function makeCode() {
+    let code;
+    do {
+      code = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join("");
+    } while (rooms.has(code));
+    return code;
+  }
 
   function addPlayer(room, name, connection) {
     const player = { id: randomUUID(), name: String(name ?? ""), connection, ready: false, total: 0 };
@@ -17,12 +26,24 @@ export function createLobby({ now = Date.now } = {}) {
   }
 
   function create(name, connection) {
-    const room = { code: randomUUID().slice(0, 6).toUpperCase(), stage: "lobby", players: new Map(), touched: now() };
+    const room = { code: makeCode(), stage: "lobby", players: new Map(), touched: now() };
     const player = addPlayer(room, name, connection);
     room.host = player.id;
     rooms.set(room.code, room);
     return { room, player };
   }
 
-  return { create };
+  function get(code) {
+    const room = rooms.get(typeof code === "string" ? code.trim().toUpperCase() : "");
+    requireRoom(room, "No encontramos esa sala. Comprueba el código.");
+    return room;
+  }
+
+  function join(code, name, connection) {
+    const room = get(code);
+    requireRoom(room.stage === "lobby", "Esa partida ya empezó.");
+    return { room, player: addPlayer(room, name, connection) };
+  }
+
+  return { create, join };
 }
