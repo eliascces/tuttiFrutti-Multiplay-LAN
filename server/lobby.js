@@ -45,6 +45,7 @@ export function createLobby({ now = Date.now } = {}) {
 
   function join(code, name, connection) {
     const room = get(code);
+    requireRoom(room.players.size < 8, "La sala está llena. Admite hasta ocho jugadores.");
     requireRoom(room.stage === "lobby", "Esa partida ya empezó.");
     return { room, player: addPlayer(room, name, connection) };
   }
