@@ -57,5 +57,13 @@ export function createLobby({ now = Date.now } = {}) {
     };
   }
 
-  return { create, join, state };
+  function disconnect(room, player, connection) {
+    if (player.connection !== connection) return false;
+    player.connection = null;
+    player.ready = false;
+    room.touched = now();
+    return true;
+  }
+
+  return { create, join, state, disconnect };
 }

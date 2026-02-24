@@ -23,6 +23,9 @@ export function connectGame(server) {
   }
   sockets.on("connection", socket => {
     socket.on("error", () => socket.terminate());
+    socket.on("close", () => {
+      if (socket.room && lobby.disconnect(socket.room, socket.player, socket)) publish(socket.room);
+    });
     send(socket, { type: "hello", now: Date.now() });
     socket.on("message", raw => {
       let request;
