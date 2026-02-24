@@ -50,5 +50,12 @@ export function createLobby({ now = Date.now } = {}) {
     return { room, player: addPlayer(room, name, connection) };
   }
 
-  return { create, join };
+  function state(room, player) {
+    return { type: "state", code: room.code, stage: room.stage, host: room.host,
+      self: player.id, now: now(),
+      players: [...room.players.values()].map(({ id, name, ready, connection, total }) => ({ id, name, ready, online: Boolean(connection), total })),
+    };
+  }
+
+  return { create, join, state };
 }
