@@ -13,6 +13,12 @@ export function connectGame(server) {
   }
 
   function dispatch(socket, request) {
+    if (request.type === "ready") {
+      if (socket.room?.stage !== "lobby") throw new RoomError("La preparación se confirma en la sala de espera.");
+      socket.player.ready = request.ready === true;
+      publish(socket.room);
+      return;
+    }
     if (!["create", "join"].includes(request.type)) throw new RoomError("Acción todavía no disponible.");
     if (socket.player) throw new RoomError("Ya estás en una sala.");
     const { room, player } = request.type === "create" ? lobby.create(request.name, socket) : lobby.join(request.code, request.name, socket);
