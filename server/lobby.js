@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { cleanText, wordKey } from "../js/rules.js";
+import { CATEGORIES, DEFAULT_CATEGORIES, cleanText, wordKey } from "../js/rules.js";
 
 export class RoomError extends Error {}
 
@@ -30,7 +30,7 @@ export function createLobby({ now = Date.now } = {}) {
   }
 
   function create(name, connection) {
-    const room = { code: makeCode(), stage: "lobby", players: new Map(), touched: now() };
+    const room = { code: makeCode(), stage: "lobby", settings: { categories: [...DEFAULT_CATEGORIES] }, players: new Map(), touched: now() };
     const player = addPlayer(room, name, connection);
     room.host = player.id;
     rooms.set(room.code, room);
@@ -52,7 +52,7 @@ export function createLobby({ now = Date.now } = {}) {
 
   function state(room, player) {
     return { type: "state", code: room.code, stage: room.stage, host: room.host,
-      self: player.id, now: now(),
+      self: player.id, now: now(), settings: room.settings,
       players: [...room.players.values()].map(({ id, name, ready, connection, total }) => ({ id, name, ready, online: Boolean(connection), total })),
     };
   }
@@ -65,5 +65,13 @@ export function createLobby({ now = Date.now } = {}) {
     return true;
   }
 
-  return { create, join, state, disconnect };
+  function configure(room, player, request) {
+    requireRoom(room?.stage === "lobby" && room.host === player.id, "Solo el anfitrión puede ajustar la sala.");
+    const allowed = new Set(CATEGORIES.map(category => category.id));
+    const categories = Array.isArray(request.categories) ? [...new Set(request.categories)] : [];
+    requireRoom(categories.length > 0 && categories.every(category => allowed.has(category)), "Elige al menos una categoría disponible.");
+    room.settings = { ...room.settings, categories };
+  }
+
+  return { create, join, state, disconnect, configure };
 }

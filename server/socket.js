@@ -13,6 +13,11 @@ export function connectGame(server) {
   }
 
   function dispatch(socket, request) {
+    if (request.type === "configure") {
+      lobby.configure(socket.room, socket.player, request);
+      publish(socket.room);
+      return;
+    }
     if (request.type === "ready") {
       if (socket.room?.stage !== "lobby") throw new RoomError("La preparación se confirma en la sala de espera.");
       socket.player.ready = request.ready === true;
