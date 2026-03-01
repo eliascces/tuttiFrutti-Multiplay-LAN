@@ -30,7 +30,7 @@ export function createLobby({ now = Date.now } = {}) {
   }
 
   function create(name, connection) {
-    const room = { code: makeCode(), stage: "lobby", settings: { categories: [...DEFAULT_CATEGORIES] }, players: new Map(), touched: now() };
+    const room = { code: makeCode(), stage: "lobby", settings: { categories: [...DEFAULT_CATEGORIES], seconds: 120, rounds: 3 }, players: new Map(), touched: now() };
     const player = addPlayer(room, name, connection);
     room.host = player.id;
     rooms.set(room.code, room);
@@ -70,7 +70,10 @@ export function createLobby({ now = Date.now } = {}) {
     const allowed = new Set(CATEGORIES.map(category => category.id));
     const categories = Array.isArray(request.categories) ? [...new Set(request.categories)] : [];
     requireRoom(categories.length > 0 && categories.every(category => allowed.has(category)), "Elige al menos una categoría disponible.");
-    room.settings = { ...room.settings, categories };
+    const { seconds, rounds } = request;
+    requireRoom(Number.isInteger(seconds) && seconds >= 30 && seconds <= 180, "Elige un reloj de 30 a 180 segundos.");
+    requireRoom(Number.isInteger(rounds) && rounds >= 1 && rounds <= 8, "Elige entre una y ocho rondas.");
+    room.settings = { categories, seconds, rounds };
   }
 
   return { create, join, state, disconnect, configure };
