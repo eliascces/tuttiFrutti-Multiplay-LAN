@@ -34,7 +34,7 @@ export function connectGame(server) {
     const { room, player } = request.type === "create" ? lobby.create(request.name, socket) : lobby.join(request.code, request.name, socket);
     socket.player = player;
     socket.room = room;
-    send(socket, { type: "session", code: room.code, id: player.id });
+    send(socket, { type: "session", code: room.code, id: player.id, token: player.token });
     publish(room);
   }
   sockets.on("connection", socket => {
