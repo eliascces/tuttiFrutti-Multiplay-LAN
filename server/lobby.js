@@ -52,7 +52,7 @@ export function createLobby({ now = Date.now } = {}) {
 
   function state(room, player) {
     return { type: "state", code: room.code, stage: room.stage, host: room.host,
-      self: player.id, now: now(), settings: room.settings,
+      self: player.id, now: now(), settings: room.settings, canStart: room.stage === "lobby" && canStart(room),
       players: [...room.players.values()].map(({ id, name, ready, connection, total }) => ({ id, name, ready, online: Boolean(connection), total })),
     };
   }
@@ -76,5 +76,16 @@ export function createLobby({ now = Date.now } = {}) {
     room.settings = { categories, seconds, rounds };
   }
 
-  return { create, join, state, disconnect, configure };
+  function canStart(room) {
+    const present = [...room.players.values()].filter(player => player.connection);
+    return present.length >= 2 && present.every(player => player.ready);
+  }
+
+  function start(room, player) {
+    requireRoom(room?.stage === "lobby" && room.host === player.id, "Solo el anfitrión puede iniciar.");
+    requireRoom(canStart(room), "Se necesitan al menos dos personas y todas deben estar listas.");
+    room.stage = "playing";
+  }
+
+  return { create, join, state, disconnect, configure, start };
 }

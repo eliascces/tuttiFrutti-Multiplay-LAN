@@ -13,6 +13,11 @@ export function connectGame(server) {
   }
 
   function dispatch(socket, request) {
+    if (request.type === "start") {
+      lobby.start(socket.room, socket.player);
+      publish(socket.room);
+      return;
+    }
     if (request.type === "configure") {
       lobby.configure(socket.room, socket.player, request);
       publish(socket.room);
