@@ -63,6 +63,7 @@ export function createLobby({ now = Date.now } = {}) {
     player.disconnectedAt = now();
     player.ready = false;
     room.touched = now();
+    if (room.host === player.id) room.host = [...room.players.values()].find(person => person.connection)?.id ?? player.id;
     return true;
   }
 
@@ -95,10 +96,32 @@ export function createLobby({ now = Date.now } = {}) {
     const replaced = player.connection;
     player.connection = connection;
     player.disconnectedAt = null;
+    if (!room.players.get(room.host)?.connection) room.host = player.id;
     if (replaced && replaced !== connection) replaced.close(4000, "La sesión se abrió en otra pestaña");
     room.touched = now();
     return { room, player };
   }
 
-  return { create, join, state, disconnect, configure, start, resume };
+  function sweep() {
+    const changed = [];
+    for (const [code, room] of rooms) {
+      if (![...room.players.values()].some(player => player.connection) && now() - room.touched >= 600000) {
+        clearTimeout(room.round?.timer);
+        rooms.delete(code);
+        continue;
+      }
+      if (room.stage !== "lobby") continue;
+      let pruned = false;
+      for (const [id, player] of room.players) {
+        if (!player.connection && now() - player.disconnectedAt > 90000) {
+          room.players.delete(id);
+          pruned = true;
+        }
+      }
+      if (pruned) changed.push(room);
+    }
+    return changed;
+  }
+
+  return { create, join, state, disconnect, configure, start, resume, sweep };
 }

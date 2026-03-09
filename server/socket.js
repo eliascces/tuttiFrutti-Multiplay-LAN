@@ -54,5 +54,8 @@ export function connectGame(server) {
       }
     });
   });
+  const sweep = setInterval(() => lobby.sweep().forEach(publish), 15000);
+  sweep.unref();
+  sockets.on("close", () => clearInterval(sweep));
   return sockets;
 }
