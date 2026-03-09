@@ -60,6 +60,7 @@ export function createLobby({ now = Date.now } = {}) {
   function disconnect(room, player, connection) {
     if (player.connection !== connection) return false;
     player.connection = null;
+    player.disconnectedAt = now();
     player.ready = false;
     room.touched = now();
     return true;
@@ -87,5 +88,17 @@ export function createLobby({ now = Date.now } = {}) {
     room.stage = "playing";
   }
 
-  return { create, join, state, disconnect, configure, start };
+  function resume(code, token, connection) {
+    const room = get(code);
+    const player = typeof token === "string" && [...room.players.values()].find(person => person.token === token);
+    requireRoom(player && (!player.disconnectedAt || now() - player.disconnectedAt <= 90000), "Tu sesión venció. Vuelve a unirte a la sala.");
+    const replaced = player.connection;
+    player.connection = connection;
+    player.disconnectedAt = null;
+    if (replaced && replaced !== connection) replaced.close(4000, "La sesión se abrió en otra pestaña");
+    room.touched = now();
+    return { room, player };
+  }
+
+  return { create, join, state, disconnect, configure, start, resume };
 }

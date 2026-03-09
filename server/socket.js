@@ -29,9 +29,9 @@ export function connectGame(server) {
       publish(socket.room);
       return;
     }
-    if (!["create", "join"].includes(request.type)) throw new RoomError("Acción todavía no disponible.");
+    if (!["create", "join", "resume"].includes(request.type)) throw new RoomError("Acción todavía no disponible.");
     if (socket.player) throw new RoomError("Ya estás en una sala.");
-    const { room, player } = request.type === "create" ? lobby.create(request.name, socket) : lobby.join(request.code, request.name, socket);
+    const { room, player } = request.type === "create" ? lobby.create(request.name, socket) : request.type === "join" ? lobby.join(request.code, request.name, socket) : lobby.resume(request.code, request.token, socket);
     socket.player = player;
     socket.room = room;
     send(socket, { type: "session", code: room.code, id: player.id, token: player.token });
