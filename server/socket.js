@@ -1,4 +1,5 @@
 import { WebSocketServer, WebSocket } from "ws";
+import { matchActions } from "./match.js";
 import { createLobby, RoomError } from "./lobby.js";
 
 export function send(socket, message) {
@@ -8,6 +9,7 @@ export function send(socket, message) {
 export function connectGame(server) {
   const sockets = new WebSocketServer({ server, path: "/socket", maxPayload: 8192 });
   const lobby = createLobby();
+  const match = matchActions({ publish });
   function publish(room) {
     for (const player of room.players.values()) send(player.connection, lobby.state(room, player));
   }
@@ -15,6 +17,7 @@ export function connectGame(server) {
   function dispatch(socket, request) {
     if (request.type === "start") {
       lobby.start(socket.room, socket.player);
+      match.open(socket.room);
       publish(socket.room);
       return;
     }
