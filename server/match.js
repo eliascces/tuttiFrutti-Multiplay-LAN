@@ -1,4 +1,4 @@
-import { letterDeck } from "../js/rules.js";
+import { cleanText, letterDeck } from "../js/rules.js";
 import { randomUUID } from "node:crypto";
 import { requireRoom } from "./lobby.js";
 
@@ -7,7 +7,19 @@ export function matchActions({ now = Date.now, publish }) {
     requireRoom(room.stage === "playing", "La sala todavía no está lista.");
     room.touched = now();
     room.draw ??= letterDeck();
-    room.round = { id: randomUUID(), number: (room.round?.number ?? 0) + 1, letter: room.draw(), categories: [...room.settings.categories], deadline: now() + room.settings.seconds * 1000 };
+    room.round = { id: randomUUID(), number: (room.round?.number ?? 0) + 1, letter: room.draw(), categories: [...room.settings.categories], deadline: now() + room.settings.seconds * 1000, drafts: new Map() };
+    for (const player of room.players.values()) {
+      if (player.connection) room.round.drafts.set(player.id, {});
+    }
   }
-  return { open };
+  function draft(room, player, request) {
+    requireRoom(room?.stage === "playing" && room.round.id === request.roundId && now() < room.round.deadline, "La ronda ya cerró.");
+    const round = room.round;
+    requireRoom(round.drafts.has(player.id), "Espera a la próxima ronda.");
+    const answers = request.answers && typeof request.answers === "object" ? request.answers : {};
+    const values = Object.fromEntries(round.categories.map(category => [category, cleanText(answers[category]).slice(0, 80)]));
+    round.drafts.set(player.id, values);
+    return values;
+  }
+  return { open, draft };
 }
