@@ -7,7 +7,7 @@ export function matchActions({ now = Date.now, publish }) {
     requireRoom(room.stage === "playing", "La sala todavía no está lista.");
     room.touched = now();
     room.draw ??= letterDeck();
-    room.round = { id: randomUUID(), number: (room.round?.number ?? 0) + 1, letter: room.draw(), categories: [...room.settings.categories] };
+    room.round = { id: randomUUID(), number: (room.round?.number ?? 0) + 1, letter: room.draw(), categories: [...room.settings.categories], deadline: now() + room.settings.seconds * 1000 };
   }
   return { open };
 }
