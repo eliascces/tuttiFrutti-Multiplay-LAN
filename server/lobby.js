@@ -53,6 +53,8 @@ export function createLobby({ now = Date.now } = {}) {
   function state(room, player) {
     return { type: "state", code: room.code, stage: room.stage, host: room.host,
       self: player.id, now: now(), settings: room.settings, canStart: room.stage === "lobby" && canStart(room),
+      canPlay: room.round?.drafts.has(player.id) ?? false,
+      own: room.round?.drafts.get(player.id) ?? {},
       round: room.round ? { id: room.round.id, number: room.round.number, letter: room.round.letter, categories: room.round.categories, deadline: room.round.deadline } : null,
       players: [...room.players.values()].map(({ id, name, ready, connection, total }) => ({ id, name, ready, online: Boolean(connection), total })),
     };
