@@ -55,6 +55,7 @@ export function createLobby({ now = Date.now } = {}) {
       self: player.id, now: now(), settings: room.settings, canStart: room.stage === "lobby" && canStart(room),
       canPlay: room.round?.drafts.has(player.id) ?? false,
       own: room.round?.drafts.get(player.id) ?? {},
+      stoppedBy: room.stage === "review" ? room.round.stoppedBy : null,
       round: room.round ? { id: room.round.id, number: room.round.number, letter: room.round.letter, categories: room.round.categories, deadline: room.round.deadline } : null,
       players: [...room.players.values()].map(({ id, name, ready, connection, total }) => ({ id, name, ready, online: Boolean(connection), total })),
     };

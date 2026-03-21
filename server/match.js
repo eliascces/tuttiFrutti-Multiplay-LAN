@@ -23,6 +23,7 @@ export function matchActions({ now = Date.now, publish }) {
   }
   function stop(room, player, request) {
     const answers = draft(room, player, request);
+    // The closing action persists this snapshot before publishing the review.
     requireRoom(Object.values(answers).some(answer => validateWord(answer, room.round.letter).valid), "Escribe al menos una respuesta que coincida con la letra antes de pulsar Stop.");
     closeRound(room, player.id);
   }
