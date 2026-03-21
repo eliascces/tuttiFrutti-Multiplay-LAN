@@ -15,6 +15,10 @@ export function connectGame(server) {
   }
 
   function dispatch(socket, request) {
+    if (request.type === "stop") {
+      match.stop(socket.room, socket.player, request);
+      return;
+    }
     if (request.type === "draft") {
       const answers = match.draft(socket.room, socket.player, request);
       send(socket, { type: "saved", requestId: request.requestId, roundId: request.roundId, answers });

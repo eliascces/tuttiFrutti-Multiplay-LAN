@@ -1,4 +1,4 @@
-import { cleanText, letterDeck } from "../js/rules.js";
+import { cleanText, letterDeck, validateWord } from "../js/rules.js";
 import { randomUUID } from "node:crypto";
 import { requireRoom } from "./lobby.js";
 
@@ -21,5 +21,16 @@ export function matchActions({ now = Date.now, publish }) {
     round.drafts.set(player.id, values);
     return values;
   }
-  return { open, draft };
+  function stop(room, player, request) {
+    const answers = draft(room, player, request);
+    requireRoom(Object.values(answers).some(answer => validateWord(answer, room.round.letter).valid), "Escribe al menos una respuesta que coincida con la letra antes de pulsar Stop.");
+    closeRound(room, player.id);
+  }
+
+  function closeRound(room, stoppedBy) {
+    room.round.stoppedBy = stoppedBy;
+    room.stage = "review";
+    publish(room);
+  }
+  return { open, draft, stop };
 }
