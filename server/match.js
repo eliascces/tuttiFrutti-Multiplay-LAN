@@ -11,6 +11,11 @@ export function matchActions({ now = Date.now, publish }) {
     for (const player of room.players.values()) {
       if (player.connection) room.round.drafts.set(player.id, {});
     }
+    const round = room.round;
+    round.timer = setTimeout(() => {
+      if (room.round === round && room.stage === "playing") closeRound(room, null);
+    }, Math.max(0, round.deadline - now()));
+    round.timer.unref();
   }
   function draft(room, player, request) {
     requireRoom(room?.stage === "playing" && room.round.id === request.roundId && now() < room.round.deadline, "La ronda ya cerró.");
@@ -29,6 +34,7 @@ export function matchActions({ now = Date.now, publish }) {
   }
 
   function closeRound(room, stoppedBy) {
+    clearTimeout(room.round.timer);
     room.round.stoppedBy = stoppedBy;
     room.stage = "review";
     publish(room);
