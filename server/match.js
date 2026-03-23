@@ -18,7 +18,9 @@ export function matchActions({ now = Date.now, publish }) {
     round.timer.unref();
   }
   function draft(room, player, request) {
-    requireRoom(room?.stage === "playing" && room.round.id === request.roundId && now() < room.round.deadline, "La ronda ya cerró.");
+    requireRoom(room?.round?.id === request.roundId, "Esa ronda ya no está disponible.");
+    if (room.stage === "playing" && now() >= room.round.deadline) closeRound(room, null);
+    requireRoom(room.stage === "playing", "La ronda ya cerró.");
     const round = room.round;
     requireRoom(round.drafts.has(player.id), "Espera a la próxima ronda.");
     const answers = request.answers && typeof request.answers === "object" ? request.answers : {};
