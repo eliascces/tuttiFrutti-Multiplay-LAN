@@ -55,12 +55,12 @@ export function scoreRows(rows, letter) {
   const frequency = new Map();
   const keyOf = row => row.category + "/" + wordKey(row.word);
   for (const row of rows) {
-    if (!validateWord(row.word, letter).valid) continue;
+    if (row.rejected || !validateWord(row.word, letter).valid) continue;
     const key = keyOf(row);
     frequency.set(key, (frequency.get(key) ?? 0) + 1);
   }
   return rows.map(row => {
-    const verdict = validateWord(row.word, letter);
+    const verdict = row.rejected ? { valid: false, reason: "Anulada en la revisión" } : validateWord(row.word, letter);
     const repeated = (frequency.get(keyOf(row)) ?? 0) > 1;
     return { ...row, points: !verdict.valid ? 0 : repeated ? 5 : 10,
       reason: !verdict.valid ? verdict.reason : repeated ? "Respuesta repetida" : "Respuesta única" };
