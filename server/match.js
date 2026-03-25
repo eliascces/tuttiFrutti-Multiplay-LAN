@@ -41,6 +41,9 @@ export function matchActions({ now = Date.now, publish }) {
     clearTimeout(room.round.timer);
     room.round.stoppedBy = stoppedBy;
     room.stage = "review";
+    room.round.rows = [...room.round.drafts].flatMap(([playerId, words]) => room.round.categories.map(category => ({
+      id: playerId + "/" + category, playerId, category, word: words[category] ?? "",
+    })));
     publish(room);
   }
   return { open, draft, stop };
