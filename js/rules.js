@@ -49,3 +49,11 @@ export const practicePoints = (value, letter) => validateWord(value, letter).val
 
 
 export const secondsLeft = (deadline, now = Date.now()) => Math.max(0, Math.ceil((deadline - now) / 1000));
+
+
+export function scoreRows(rows, letter) {
+  return rows.map(row => {
+    const verdict = validateWord(row.word, letter);
+    return { ...row, points: verdict.valid ? 10 : 0, reason: verdict.valid ? "Respuesta única" : verdict.reason };
+  });
+}

@@ -1,4 +1,4 @@
-import { cleanText, letterDeck, validateWord } from "../js/rules.js";
+import { cleanText, letterDeck, scoreRows, validateWord } from "../js/rules.js";
 import { randomUUID } from "node:crypto";
 import { requireRoom } from "./lobby.js";
 
@@ -41,9 +41,9 @@ export function matchActions({ now = Date.now, publish }) {
     clearTimeout(room.round.timer);
     room.round.stoppedBy = stoppedBy;
     room.stage = "review";
-    room.round.rows = [...room.round.drafts].flatMap(([playerId, words]) => room.round.categories.map(category => ({
+    room.round.rows = scoreRows([...room.round.drafts].flatMap(([playerId, words]) => room.round.categories.map(category => ({
       id: playerId + "/" + category, playerId, category, word: words[category] ?? "",
-    })));
+    }))), room.round.letter);
     publish(room);
   }
   return { open, draft, stop };
