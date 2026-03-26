@@ -46,5 +46,19 @@ export function matchActions({ now = Date.now, publish }) {
     }))), room.round.letter);
     publish(room);
   }
-  return { open, draft, stop };
+  function reviewRow(room, request) {
+    requireRoom(room?.stage === "review" && room.round.id === request.roundId, "La revisión ya cerró.");
+    const row = room.round.rows.find(item => item.id === request.rowId);
+    requireRoom(row, "La respuesta ya no está disponible.");
+    return row;
+  }
+
+  function challenge(room, player, request) {
+    const row = reviewRow(room, request);
+    const reason = cleanText(request.reason).slice(0, 120);
+    requireRoom(row.playerId !== player.id && row.points > 0 && !row.challenge && reason, "Solo puedes impugnar otra respuesta válida y necesitas un motivo.");
+    row.challenge = { reason, by: player.id, status: "pending" };
+    publish(room);
+  }
+  return { open, draft, stop, challenge };
 }
