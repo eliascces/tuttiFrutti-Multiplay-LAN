@@ -68,5 +68,17 @@ export function matchActions({ now = Date.now, publish }) {
     room.round.rows = scoreRows(room.round.rows, room.round.letter);
     publish(room);
   }
-  return { open, draft, stop, challenge, resolve };
+  function advance(room, player, request) {
+    requireRoom(room?.stage === "review" && room.host === player.id && room.round.id === request.roundId, "Solo el anfitrión puede confirmar la ronda pendiente.");
+    requireRoom(room.round.rows.every(row => row.challenge?.status !== "pending"), "Resuelve las impugnaciones pendientes antes de avanzar.");
+    for (const row of room.round.rows) room.players.get(row.playerId).total += row.points;
+    if (room.round.number >= room.settings.rounds) {
+      room.stage = "finished";
+    } else {
+      room.stage = "playing";
+      open(room);
+    }
+    publish(room);
+  }
+  return { open, draft, stop, challenge, resolve, advance };
 }
