@@ -15,6 +15,10 @@ export function connectGame(server) {
   }
 
   function dispatch(socket, request) {
+    if (request.type === "resolve") {
+      match.resolve(socket.room, socket.player, request);
+      return;
+    }
     if (request.type === "challenge") {
       match.challenge(socket.room, socket.player, request);
       return;

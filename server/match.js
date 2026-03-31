@@ -60,5 +60,13 @@ export function matchActions({ now = Date.now, publish }) {
     row.challenge = { reason, by: player.id, status: "pending" };
     publish(room);
   }
-  return { open, draft, stop, challenge };
+  function resolve(room, player, request) {
+    const row = reviewRow(room, request);
+    requireRoom(room.host === player.id && row.challenge?.status === "pending", "Solo el anfitrión puede resolver el reclamo pendiente.");
+    row.rejected = request.accept === false;
+    row.challenge.status = row.rejected ? "rejected" : "accepted";
+    room.round.rows = scoreRows(room.round.rows, room.round.letter);
+    publish(room);
+  }
+  return { open, draft, stop, challenge, resolve };
 }
