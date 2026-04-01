@@ -66,3 +66,9 @@ export function scoreRows(rows, letter) {
       reason: !verdict.valid ? verdict.reason : repeated ? "Respuesta repetida" : "Respuesta única" };
   });
 }
+
+
+export function rankPlayers(players) {
+  const sorted = [...players].sort((a, b) => b.total - a.total);
+  return sorted.map((player, index) => ({ ...player, rank: sorted.findIndex(person => person.total === player.total) + 1 }));
+}

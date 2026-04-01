@@ -15,6 +15,10 @@ export function connectGame(server) {
   }
 
   function dispatch(socket, request) {
+    if (request.type === "rematch") {
+      match.rematch(socket.room, socket.player);
+      return;
+    }
     if (request.type === "advance") {
       match.advance(socket.room, socket.player, request);
       return;

@@ -80,5 +80,16 @@ export function matchActions({ now = Date.now, publish }) {
     }
     publish(room);
   }
-  return { open, draft, stop, challenge, resolve, advance };
+  function rematch(room, player) {
+    requireRoom(room?.stage === "finished" && room.host === player.id, "Solo el anfitrión puede abrir la revancha.");
+    room.stage = "lobby";
+    room.draw = null;
+    room.round = null;
+    for (const participant of room.players.values()) {
+      participant.ready = false;
+      participant.total = 0;
+    }
+    publish(room);
+  }
+  return { open, draft, stop, challenge, resolve, advance, rematch };
 }
