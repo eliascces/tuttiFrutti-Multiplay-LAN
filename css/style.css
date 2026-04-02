@@ -57,3 +57,13 @@ p { line-height: 1.55; }
   .home-art { aspect-ratio: 1.45; }
   .home-actions { margin-top: 19px; }
 }
+
+
+.panel { background: var(--sheet); border: 1px solid var(--line); border-radius: 5px; box-shadow: var(--shadow); margin: 35px auto; padding: clamp(19px, 4vw, 42px); width: 100%; }
+.entry { max-width: 550px; margin-block: clamp(28px, 8vh, 88px); }
+.entry p { color: var(--muted); }
+label { font-weight: 720; }
+label input:not([type="checkbox"]), label select { display: block; margin-top: 7px; }
+input:not([type="checkbox"]), select { width: 100%; min-height: 44px; padding: .55rem .72rem; border: 1px solid #82a097; background: #fffdf7; border-radius: 4px; font-size: 1rem; }
+input::placeholder { color: #5d7372; opacity: 1; }
+.entry label { display: block; margin-bottom: 16px; }
