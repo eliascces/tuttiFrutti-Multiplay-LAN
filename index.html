@@ -1,55 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tutifruti Online - Modular</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="/css/type.css">
-    <style>
-        /* Estilos básicos mientras carga */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        .loading {
-            color: white;
-            font-size: 1.5em;
-            text-align: center;
-            padding: 20px;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f0df">
+  <meta name="description" content="Juega Tutifruti con amigos en tu red local o practica por tu cuenta.">
+  <title>Tutifruti LAN</title>
+  <link rel="stylesheet" href="/css/type.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <div class="loading" id="loading">
-        <i class="fas fa-spinner fa-spin"></i> Cargando juego...
-    </div>
-    
-    <div class="container" id="game-container" style="display: none;">
-        <!-- El juego se cargará aquí -->
-    </div>
-
-    <!-- Script principal como módulo -->
-    <script type="module" src="js/main.js"></script>
-    
-    
-    <!-- Fallback para navegadores sin soporte de módulos -->
-    <script nomodule>
-        document.getElementById('loading').innerHTML = 
-            '<h2>⚠️ Tu navegador no soporta módulos ES6</h2>' +
-            '<p>Por favor, usa un navegador moderno como Chrome, Firefox o Edge.</p>';
-    </script>
+  <div class="site">
+    <header class="mast">
+      <button class="wordmark" data-action="home" aria-label="Inicio de Tutifruti"><i aria-hidden="true"></i>Tutifruti <span>LAN</span></button>
+      <span>Juego de palabras</span>
+    </header>
+    <div id="connection" class="connection" hidden role="status"></div>
+    <main id="view"></main>
+    <div id="notice" class="notice" role="status"></div>
+    <footer class="site-footer"><span>Tutifruti LAN</span><span>En la misma red, en la misma mesa.</span></footer>
+  </div>
+  <noscript>Activa JavaScript y recarga para jugar.</noscript>
+  <script type="module" src="/js/main.js"></script>
 </body>
 </html>
