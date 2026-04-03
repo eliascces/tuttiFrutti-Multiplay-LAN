@@ -67,3 +67,6 @@ label input:not([type="checkbox"]), label select { display: block; margin-top: 7
 input:not([type="checkbox"]), select { width: 100%; min-height: 44px; padding: .55rem .72rem; border: 1px solid #82a097; background: #fffdf7; border-radius: 4px; font-size: 1rem; }
 input::placeholder { color: #5d7372; opacity: 1; }
 .entry label { display: block; margin-bottom: 16px; }
+
+
+input[name="code"] { text-transform: uppercase; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
