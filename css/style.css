@@ -70,3 +70,7 @@ input::placeholder { color: #5d7372; opacity: 1; }
 
 
 input[name="code"] { text-transform: uppercase; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
+
+
+.form-error { color: var(--coral) !important; font-weight: 650; }
+.form-error:empty { display: none; }

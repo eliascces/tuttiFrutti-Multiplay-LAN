@@ -11,7 +11,11 @@ const connection = createConnection({ onPacket: receive, onStatus: state => { co
 
 function receive(packet) {
   if (packet.type === "state") { room = packet; show("lobby"); }
-  if (packet.type === "error") announce(packet.message);
+  if (packet.type === "error") {
+    const error = document.querySelector("#form-error");
+    if (error) error.textContent = packet.message;
+    else announce(packet.message);
+  }
 }
 
 function announce(text) { notice.textContent = text; }
@@ -35,6 +39,7 @@ document.addEventListener("click", event => {
 document.addEventListener("submit", event => {
   if (event.target.id !== "entry-form") return;
   event.preventDefault();
+  event.target.querySelector("#form-error").textContent = "";
   const data = new FormData(event.target);
   connection.enter({ type: event.target.dataset.kind, name: data.get("name"), code: data.get("code") });
 });
