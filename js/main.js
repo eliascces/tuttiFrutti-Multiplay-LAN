@@ -62,6 +62,10 @@ document.addEventListener("click", event => {
   const action = event.target.closest("[data-action]")?.dataset.action;
   if (action === "home") { connection.leave(); room = null; show("home"); }
   if (action === "create" || action === "join") show(action);
+  if (action === "ready") {
+    const ready = !room.players.find(player => player.id === room.self)?.ready;
+    if (!connection.send({ type: "ready", ready })) announce("No hay conexión con la sala.");
+  }
   if (action === "copy") void copyInvitation();
 });
 document.addEventListener("submit", event => {

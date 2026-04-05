@@ -44,6 +44,10 @@ export function lobby(room, address) {
       <div><span>Dirección para invitar</span><a id="share-address" href="${esc(address)}">${esc(address)}</a></div>
       <button class="button secondary" data-action="copy">Copiar invitación</button>
     </div>
+    <section class="players"><h2>Mesa <small>${room.players.length}/8</small></h2>
+      <ul>${room.players.map(player => `<li><span><strong>${esc(player.name)}</strong>${player.id === room.self ? " (tú)" : ""}${player.id === room.host ? " · Anfitrión" : ""}</span><span>${!player.online ? "Sin conexión" : player.ready ? "Listo" : "Preparando"}</span></li>`).join("")}</ul>
+      <button class="button secondary" data-action="ready">${room.players.find(player => player.id === room.self)?.ready ? "Marcar como no listo" : "Estoy listo"}</button>
+    </section>
     <button class="text-button" data-action="home">Salir de la sala</button>
   </section>`;
 }
