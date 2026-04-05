@@ -34,3 +34,16 @@ export function entry(join = false, code = "") {
     </form>
   </section>`;
 }
+
+
+export function lobby(room, address) {
+  return `<section class="panel">
+    <h1 ${title}>Sala de espera</h1>
+    <div class="invite">
+      <div><span>Código de sala</span><strong id="room-code">${esc(room.code)}</strong></div>
+      <div><span>Dirección para invitar</span><a id="share-address" href="${esc(address)}">${esc(address)}</a></div>
+      <button class="button secondary" data-action="copy">Copiar invitación</button>
+    </div>
+    <button class="text-button" data-action="home">Salir de la sala</button>
+  </section>`;
+}

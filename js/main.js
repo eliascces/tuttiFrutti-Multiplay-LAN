@@ -1,11 +1,22 @@
 import { createConnection } from "./connection.js";
-import { entry, home } from "./views.js";
+import { entry, home, lobby } from "./views.js";
 
 const view = document.querySelector("#view");
 const notice = document.querySelector("#notice");
 const inviteCode = new URLSearchParams(location.search).get("sala")?.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6) ?? "";
 let active = inviteCode ? "join" : "home";
 let room;
+let network = { addresses: [] };
+fetch("/api/info").then(response => response.json()).then(info => {
+  network = info;
+  if (active === "lobby") render();
+}).catch(() => {});
+function invitation() {
+  const url = new URL(location.origin);
+  if (["127.0.0.1", "localhost"].includes(url.hostname) && network.addresses.length) url.hostname = network.addresses[0];
+  url.searchParams.set("sala", room.code);
+  return url.href;
+}
 let connectionStatus = "idle";
 const connection = createConnection({ onPacket: receive, onStatus: state => { connectionStatus = state; } });
 
@@ -21,7 +32,7 @@ function receive(packet) {
 function announce(text) { notice.textContent = text; }
 
 function render(focus = false) {
-  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode) : "";
+  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode) : active === "lobby" ? lobby(room, invitation()) : "";
   if (focus) view.querySelector("[data-title]")?.focus({ preventScroll: true });
 }
 
@@ -31,10 +42,27 @@ function show(next) {
   render(true);
 }
 
+async function copyInvitation() {
+  try {
+    await navigator.clipboard.writeText(invitation());
+    announce("Invitación copiada");
+  } catch {
+    const anchor = document.querySelector("#share-address");
+    if (!anchor) return;
+    const selection = window.getSelection();
+    const range = new Range();
+    range.selectNodeContents(anchor);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    announce("Dirección seleccionada. Cópiala para compartirla.");
+  }
+}
+
 document.addEventListener("click", event => {
   const action = event.target.closest("[data-action]")?.dataset.action;
   if (action === "home") { connection.leave(); room = null; show("home"); }
   if (action === "create" || action === "join") show(action);
+  if (action === "copy") void copyInvitation();
 });
 document.addEventListener("submit", event => {
   if (event.target.id !== "entry-form") return;
