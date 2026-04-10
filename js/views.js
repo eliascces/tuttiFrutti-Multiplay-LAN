@@ -69,3 +69,18 @@ function settings(room) {
     <p class="hint">${room.canStart ? "Todos están listos." : "Se necesitan al menos dos personas listas."}</p>
   </form>`;
 }
+
+
+export function sheet({ round, own, canPlay, label }) {
+  return `<section class="panel sheet">
+    <div class="round-head">
+      <div><h1 ${title}>${esc(label)} <span>${round.number}</span></h1><div class="letter"><span>Letra</span><strong>${esc(round.letter)}</strong></div></div>
+      <div class="round-tools"><div class="timer"><span>Tiempo</span><strong id="timer">—</strong></div><!-- stop --></div>
+    </div>
+    <p id="save-status" class="hint" role="status"></p>
+    ${canPlay ? `<form id="answers" class="answers" autocomplete="off">
+      ${round.categories.map(id => `<label>${esc(categoryLabel(id))}<input name="${esc(id)}" maxlength="80" value="${esc(own[id])}" aria-describedby="word-${esc(id)}" placeholder="Escribe una palabra"><span id="word-${esc(id)}" class="word-status"></span></label>`).join("")}
+    </form>` : '<p>Estás viendo esta ronda. Podrás participar en la siguiente.</p>'}
+    <button class="text-button" data-action="home">Salir</button>
+  </section>`;
+}

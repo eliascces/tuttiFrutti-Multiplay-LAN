@@ -101,3 +101,17 @@ input[name="code"] { text-transform: uppercase; letter-spacing: .18em; font-vari
   .lobby-grid { grid-template-columns: 1fr; }
   .settings { padding: 15px 0 0; border: 0; border-top: 1px solid var(--line); }
 }
+
+
+.sheet { max-width: 900px; }
+.round-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; border-bottom: 2px solid var(--line); padding-bottom: 12px; }
+.round-head h1 { margin: 0 0 .25em; font-size: clamp(1.75rem, 5vw, 3rem); }
+.letter, .timer { display: flex; align-items: baseline; gap: .55rem; }
+.letter > span, .timer > span { color: var(--muted); font-size: .89rem; }
+.letter strong { font: 800 clamp(3rem, 8vw, 5rem)/1 var(--display); }
+.timer strong { font: 740 clamp(1.5rem, 4vw, 2.6rem)/1 var(--display); font-variant-numeric: tabular-nums; }
+.timer.urgent strong { color: var(--coral); }
+.round-tools { display: flex; align-items: center; gap: 16px; }
+.answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 20px; margin-block: 10px; }
+.answers label { min-width: 0; border-bottom: 1px solid var(--line); padding-block: 8px 4px; }
+.word-status { min-height: 1.35rem; display: block; color: var(--muted); font-size: .77rem; margin-top: 3px; }

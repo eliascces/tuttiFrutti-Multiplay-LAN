@@ -1,5 +1,6 @@
-import { createConnection } from "./connection.js";
-import { entry, home, lobby } from "./views.js";
+import { secondsLeft } from "./rules.js";
+import { createConnection, serverClock } from "./connection.js";
+import { entry, home, lobby, sheet } from "./views.js";
 
 const view = document.querySelector("#view");
 const notice = document.querySelector("#notice");
@@ -18,10 +19,18 @@ function invitation() {
   return url.href;
 }
 let connectionStatus = "idle";
+const clock = serverClock();
 const connection = createConnection({ onPacket: receive, onStatus: state => { connectionStatus = state; } });
 
 function receive(packet) {
-  if (packet.type === "state") { room = packet; show("lobby"); }
+  if (packet.type === "state") {
+    const previousId = room?.round?.id;
+    room = packet;
+    clock.sync(packet.now);
+    const next = packet.stage;
+    if (active !== next || previousId !== packet.round?.id) show(next);
+    else if (next !== "playing") render();
+  }
   if (packet.type === "error") {
     const error = document.querySelector("#form-error");
     if (error) error.textContent = packet.message;
@@ -32,9 +41,20 @@ function receive(packet) {
 function announce(text) { notice.textContent = text; }
 
 function render(focus = false) {
-  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode) : active === "lobby" ? lobby(room, invitation()) : "";
+  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode) : active === "lobby" ? lobby(room, invitation()) : active === "playing" ? sheet({ ...room, label: "Ronda" }) : "";
+  updateClock();
   if (focus) view.querySelector("[data-title]")?.focus({ preventScroll: true });
 }
+
+function updateClock() {
+  const timer = document.querySelector("#timer");
+  if (!timer || !room?.round) return;
+  const remaining = secondsLeft(room.round.deadline, clock.now());
+  const text = Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
+  if (timer.textContent !== text) timer.textContent = text;
+  timer.closest(".timer").classList.toggle("urgent", remaining <= 15);
+}
+setInterval(updateClock, 200);
 
 function show(next) {
   active = next;
