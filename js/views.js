@@ -44,10 +44,28 @@ export function lobby(room, address) {
       <div><span>Dirección para invitar</span><a id="share-address" href="${esc(address)}">${esc(address)}</a></div>
       <button class="button secondary" data-action="copy">Copiar invitación</button>
     </div>
-    <section class="players"><h2>Mesa <small>${room.players.length}/8</small></h2>
+    <div class="lobby-grid"><section class="players"><h2>Mesa <small>${room.players.length}/8</small></h2>
       <ul>${room.players.map(player => `<li><span><strong>${esc(player.name)}</strong>${player.id === room.self ? " (tú)" : ""}${player.id === room.host ? " · Anfitrión" : ""}</span><span>${!player.online ? "Sin conexión" : player.ready ? "Listo" : "Preparando"}</span></li>`).join("")}</ul>
       <button class="button secondary" data-action="ready">${room.players.find(player => player.id === room.self)?.ready ? "Marcar como no listo" : "Estoy listo"}</button>
     </section>
+    ${settings(room)}</div>
     <button class="text-button" data-action="home">Salir de la sala</button>
   </section>`;
+}
+
+
+export function categoryChecks(selected) {
+  return `<fieldset class="checks"><legend>Categorías</legend><div>${CATEGORIES.map(item => `<label><input type="checkbox" name="categories" value="${item.id}" ${selected.includes(item.id) ? "checked" : ""}>${esc(item.label)}</label>`).join("")}</div></fieldset>`;
+}
+
+function settings(room) {
+  const { categories, seconds, rounds } = room.settings;
+  if (room.host !== room.self) return `<section class="settings"><h2>Reglas de la sala</h2><p>${seconds} s · ${rounds} rondas</p><p>${categories.map(id => esc(categoryLabel(id))).join(" · ")}</p></section>`;
+  return `<form class="settings" id="settings-form">
+    <h2>Ajustes de la mesa</h2>
+    <div class="setting-numbers"><label>Segundos por ronda<input type="number" name="seconds" min="30" max="180" required value="${seconds}"></label><label>Rondas<input type="number" name="rounds" min="1" max="8" required value="${rounds}"></label></div>
+    ${categoryChecks(categories)}
+    <div class="actions"><button type="button" class="button primary" data-action="start" ${room.canStart ? "" : "disabled"}>Iniciar partida</button><button class="button secondary">Guardar ajustes</button></div>
+    <p class="hint">${room.canStart ? "Todos están listos." : "Se necesitan al menos dos personas listas."}</p>
+  </form>`;
 }

@@ -86,3 +86,18 @@ input[name="code"] { text-transform: uppercase; letter-spacing: .18em; font-vari
 .players ul { list-style: none; padding: 0; margin-block: 0 16px; }
 .players li { display: flex; gap: 8px 14px; justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 9px 0; overflow-wrap: anywhere; }
 .players li span:last-child, .players small { color: var(--muted); font-size: .84rem; }
+
+
+.lobby-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 45px); margin-bottom: 20px; }
+.settings { padding-inline-start: clamp(0px, 3vw, 36px); border-inline-start: 1px solid var(--line); min-width: 0; }
+.setting-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.checks { margin: 0 0 15px; padding: 0; border: 0; min-width: 0; }
+.checks legend { font-weight: 750; margin-bottom: 4px; }
+.checks > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 10px; }
+.checks label { display: flex; align-items: center; gap: 6px; min-height: 37px; font-weight: 570; font-size: .88rem; }
+.checks input { accent-color: var(--green); }
+.hint { color: var(--muted); font-size: .88rem; }
+@media (max-width: 680px) {
+  .lobby-grid { grid-template-columns: 1fr; }
+  .settings { padding: 15px 0 0; border: 0; border-top: 1px solid var(--line); }
+}

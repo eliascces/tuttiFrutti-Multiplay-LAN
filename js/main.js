@@ -62,6 +62,7 @@ document.addEventListener("click", event => {
   const action = event.target.closest("[data-action]")?.dataset.action;
   if (action === "home") { connection.leave(); room = null; show("home"); }
   if (action === "create" || action === "join") show(action);
+  if (action === "start") connection.send({ type: "start" });
   if (action === "ready") {
     const ready = !room.players.find(player => player.id === room.self)?.ready;
     if (!connection.send({ type: "ready", ready })) announce("No hay conexión con la sala.");
@@ -69,6 +70,12 @@ document.addEventListener("click", event => {
   if (action === "copy") void copyInvitation();
 });
 document.addEventListener("submit", event => {
+  if (event.target.id === "settings-form") {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    if (!connection.send({ type: "configure", categories: data.getAll("categories"), seconds: Number(data.get("seconds")), rounds: Number(data.get("rounds")) })) announce("No hay conexión con la sala.");
+    return;
+  }
   if (event.target.id !== "entry-form") return;
   event.preventDefault();
   event.target.querySelector("#form-error").textContent = "";
