@@ -75,7 +75,7 @@ export function sheet({ round, own, canPlay, label }) {
   return `<section class="panel sheet">
     <div class="round-head">
       <div><h1 ${title}>${esc(label)} <span>${round.number}</span></h1><div class="letter"><span>Letra</span><strong>${esc(round.letter)}</strong></div></div>
-      <div class="round-tools"><div class="timer"><span>Tiempo</span><strong id="timer">—</strong></div><!-- stop --></div>
+      <div class="round-tools"><div class="timer"><span>Tiempo</span><strong id="timer">—</strong></div>${canPlay ? '<button class="button stop" data-action="stop">Stop</button>' : ""}</div>
     </div>
     <p id="save-status" class="hint" role="status"></p>
     ${canPlay ? `<form id="answers" class="answers" autocomplete="off">

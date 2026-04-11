@@ -46,6 +46,16 @@ function render(focus = false) {
   if (focus) view.querySelector("[data-title]")?.focus({ preventScroll: true });
 }
 
+function answersSnapshot() {
+  const form = document.querySelector("#answers");
+  return form ? Object.fromEntries(new FormData(form)) : {};
+}
+
+function closeRound() {
+  if (!room || active !== "playing") return;
+  if (!connection.send({ type: "stop", roundId: room.round.id, answers: answersSnapshot() })) announce("No hay conexión con la sala.");
+}
+
 function updateClock() {
   const timer = document.querySelector("#timer");
   if (!timer || !room?.round) return;
@@ -82,6 +92,7 @@ document.addEventListener("click", event => {
   const action = event.target.closest("[data-action]")?.dataset.action;
   if (action === "home") { connection.leave(); room = null; show("home"); }
   if (action === "create" || action === "join") show(action);
+  if (action === "stop") closeRound();
   if (action === "start") connection.send({ type: "start" });
   if (action === "ready") {
     const ready = !room.players.find(player => player.id === room.self)?.ready;

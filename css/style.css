@@ -115,3 +115,11 @@ input[name="code"] { text-transform: uppercase; letter-spacing: .18em; font-vari
 .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 20px; margin-block: 10px; }
 .answers label { min-width: 0; border-bottom: 1px solid var(--line); padding-block: 8px 4px; }
 .word-status { min-height: 1.35rem; display: block; color: var(--muted); font-size: .77rem; margin-top: 3px; }
+
+
+.stop { background: var(--coral); color: var(--sheet); min-width: 94px; }
+.stop:hover:not(:disabled) { background: #892d20; }
+@media (max-width: 560px) {
+  .round-head { position: sticky; top: 0; z-index: 1; background: var(--sheet); padding-top: 8px; }
+  .round-tools { flex-direction: column; align-items: flex-end; gap: 7px; }
+}
