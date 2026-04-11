@@ -1,4 +1,4 @@
-import { secondsLeft } from "./rules.js";
+import { secondsLeft, validateWord } from "./rules.js";
 import { createConnection, serverClock } from "./connection.js";
 import { entry, home, lobby, sheet } from "./views.js";
 
@@ -19,6 +19,7 @@ function invitation() {
   return url.href;
 }
 let connectionStatus = "idle";
+let draftVersion = 0;
 const clock = serverClock();
 const connection = createConnection({ onPacket: receive, onStatus: state => { connectionStatus = state; } });
 
@@ -31,9 +32,14 @@ function receive(packet) {
     if (active !== next || previousId !== packet.round?.id) show(next);
     else if (next !== "playing") render();
   }
+  if (packet.type === "saved" && active === "playing" && packet.roundId === room.round.id && packet.requestId === draftVersion) {
+    const feedback = document.querySelector("#save-status");
+    feedback.textContent = "Respuestas guardadas";
+  }
   if (packet.type === "error") {
     const error = document.querySelector("#form-error");
     if (error) error.textContent = packet.message;
+    else if (active === "playing") document.querySelector("#save-status").textContent = packet.message;
     else announce(packet.message);
   }
 }
@@ -45,6 +51,21 @@ function render(focus = false) {
   updateClock();
   if (focus) view.querySelector("[data-title]")?.focus({ preventScroll: true });
 }
+
+function setWordFeedback(input, letter) {
+  const verdict = validateWord(input.value, letter);
+  input.setAttribute("aria-invalid", String(Boolean(input.value.trim()) && !verdict.valid));
+  document.getElementById(input.getAttribute("aria-describedby")).textContent = input.value.trim() ? verdict.reason : "";
+}
+
+document.addEventListener("input", event => {
+  const input = event.target;
+  if (input.form?.id !== "answers" || active !== "playing") return;
+  setWordFeedback(input, room.round.letter);
+  const feedback = document.querySelector("#save-status");
+  const sent = connection.send({ type: "draft", requestId: ++draftVersion, roundId: room.round.id, answers: answersSnapshot() });
+  feedback.textContent = sent ? "Guardando…" : "Sin conexión. Respuestas pendientes.";
+});
 
 function answersSnapshot() {
   const form = document.querySelector("#answers");
