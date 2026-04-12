@@ -110,10 +110,12 @@ async function copyInvitation() {
 }
 
 document.addEventListener("click", event => {
-  const action = event.target.closest("[data-action]")?.dataset.action;
+  const control = event.target.closest("[data-action]");
+  const action = control?.dataset.action;
   if (action === "home") { connection.leave(); room = null; show("home"); }
   if (action === "create" || action === "join") show(action);
   if (action === "stop") closeRound();
+  if (action === "resolve") connection.send({ type: "resolve", roundId: room.round.id, rowId: control.dataset.id, accept: control.dataset.verdict === "yes" });
   if (action === "advance") connection.send({ type: "advance", roundId: room.round.id });
   if (action === "start") connection.send({ type: "start" });
   if (action === "ready") {
@@ -123,6 +125,12 @@ document.addEventListener("click", event => {
   if (action === "copy") void copyInvitation();
 });
 document.addEventListener("submit", event => {
+  if (event.target.matches(".challenge-form")) {
+    event.preventDefault();
+    const values = new FormData(event.target);
+    connection.send({ type: "challenge", roundId: room.round.id, rowId: event.target.dataset.id, reason: values.get("reason") });
+    return;
+  }
   if (event.target.id === "settings-form") {
     event.preventDefault();
     const data = new FormData(event.target);

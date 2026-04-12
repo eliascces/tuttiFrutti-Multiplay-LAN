@@ -134,3 +134,9 @@ input[name="code"] { text-transform: uppercase; letter-spacing: .18em; font-vari
 .answer-line { display: flex; justify-content: space-between; gap: 8px 14px; align-items: baseline; }
 .answer-line b { white-space: nowrap; }
 .answer-line span { display: block; color: var(--muted); font-size: .85rem; }
+
+
+.dispute { color: var(--coral); }
+.challenge-form { padding: 8px 0; }
+.challenge-form button { margin-top: 6px; }
+summary { cursor: pointer; color: var(--green); font-weight: 650; }

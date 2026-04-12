@@ -96,7 +96,7 @@ export function review(room) {
       <ul>${room.rows.filter(row => row.category === category).map(row => `<li>
         <div class="answer-line"><div><strong>${esc(row.word || "Sin respuesta")}</strong><span>${esc(room.players.find(player => player.id === row.playerId)?.name)}</span></div><b>${row.points} pts</b></div>
         <p class="hint">${esc(row.reason)}</p>
-        <!-- ruling -->
+        ${reviewActions(row, host, room.self)}
       </li>`).join("")}</ul>
     </section>`).join("")}</div>
     <div class="actions">
@@ -104,4 +104,13 @@ export function review(room) {
       <button class="text-button" data-action="home">Salir</button>
     </div>
   </section>`;
+}
+
+
+function reviewActions(row, host, self) {
+  const pending = row.challenge?.status === "pending";
+  const label = { pending: "Pendiente", accepted: "Se mantiene", rejected: "Anulada" };
+  if (row.challenge) return `<p class="dispute"><b>${label[row.challenge.status]}</b> · ${esc(row.challenge.reason)}</p>${host && pending ? `<div class="actions"><button class="button secondary" data-action="resolve" data-id="${esc(row.id)}" data-verdict="yes">Mantener</button><button class="text-button" data-action="resolve" data-id="${esc(row.id)}" data-verdict="no">Anular</button></div>` : ""}`;
+  if (row.playerId === self || row.points === 0) return "";
+  return `<details><summary>Impugnar</summary><form class="challenge-form" data-id="${esc(row.id)}"><label>Motivo<input name="reason" maxlength="120" required></label><button class="button secondary">Enviar impugnación</button></form></details>`;
 }
