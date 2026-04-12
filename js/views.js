@@ -114,3 +114,12 @@ function reviewActions(row, host, self) {
   if (row.playerId === self || row.points === 0) return "";
   return `<details><summary>Impugnar</summary><form class="challenge-form" data-id="${esc(row.id)}"><label>Motivo<input name="reason" maxlength="120" required></label><button class="button secondary">Enviar impugnación</button></form></details>`;
 }
+
+
+export function finished(room) {
+  return `<section class="panel standings">
+    <h1 ${title}>Clasificación</h1>
+    <ol>${room.standings.map(player => `<li><span class="rank">${player.rank}.</span><div><strong>${esc(player.name)}</strong><small>${room.history.map(round => "R" + round.number + " · " + (round.points[player.id] ?? 0) + " pts").join(" / ")}</small></div><b>${player.total} pts</b></li>`).join("")}</ol>
+    <div class="actions">${room.host === room.self ? '<button class="button primary" data-action="rematch">Revancha</button>' : '<p class="hint">El anfitrión puede abrir la revancha.</p>'}<button class="text-button" data-action="home">Salir</button></div>
+  </section>`;
+}

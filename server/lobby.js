@@ -55,6 +55,7 @@ export function createLobby({ now = Date.now } = {}) {
       self: player.id, now: now(), settings: room.settings, canStart: room.stage === "lobby" && canStart(room),
       canPlay: room.round?.drafts.has(player.id) ?? false,
       own: room.round?.drafts.get(player.id) ?? {},
+      history: room.history ?? [],
       standings: room.stage === "finished" ? rankPlayers([...room.players.values()].map(({ id, name, total }) => ({ id, name, total }))) : [],
       stoppedBy: room.stage === "review" ? room.round.stoppedBy : null,
       rows: room.stage === "review" || room.stage === "finished" ? room.round.rows : [],

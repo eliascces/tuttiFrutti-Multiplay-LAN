@@ -140,3 +140,10 @@ input[name="code"] { text-transform: uppercase; letter-spacing: .18em; font-vari
 .challenge-form { padding: 8px 0; }
 .challenge-form button { margin-top: 6px; }
 summary { cursor: pointer; color: var(--green); font-weight: 650; }
+
+
+.standings { max-width: 760px; }
+.standings ol { list-style: none; padding: 0; }
+.standings li { padding: 12px 0; display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.standings small { display: block; color: var(--muted); }
+.rank { color: var(--coral); font: 750 1.4rem var(--display); }

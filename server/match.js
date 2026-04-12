@@ -71,7 +71,13 @@ export function matchActions({ now = Date.now, publish }) {
   function advance(room, player, request) {
     requireRoom(room?.stage === "review" && room.host === player.id && room.round.id === request.roundId, "Solo el anfitrión puede confirmar la ronda pendiente.");
     requireRoom(room.round.rows.every(row => row.challenge?.status !== "pending"), "Resuelve las impugnaciones pendientes antes de avanzar.");
-    for (const row of room.round.rows) room.players.get(row.playerId).total += row.points;
+    const points = {};
+    for (const row of room.round.rows) {
+      room.players.get(row.playerId).total += row.points;
+      points[row.playerId] = (points[row.playerId] ?? 0) + row.points;
+    }
+    room.history ??= [];
+    room.history.push({ number: room.round.number, letter: room.round.letter, points });
     if (room.round.number >= room.settings.rounds) {
       room.stage = "finished";
     } else {
@@ -84,6 +90,7 @@ export function matchActions({ now = Date.now, publish }) {
     requireRoom(room?.stage === "finished" && room.host === player.id, "Solo el anfitrión puede abrir la revancha.");
     room.stage = "lobby";
     room.draw = null;
+    room.history = [];
     room.round = null;
     for (const participant of room.players.values()) {
       participant.ready = false;
