@@ -84,3 +84,24 @@ export function sheet({ round, own, canPlay, label }) {
     <button class="text-button" data-action="home">Salir</button>
   </section>`;
 }
+
+
+export function review(room) {
+  const host = room.host === room.self;
+  return `<section class="panel review">
+    <h1 ${title}>Respuestas de la ronda ${room.round.number}</h1>
+    <p>Letra <strong>${esc(room.round.letter)}</strong> · ${room.stoppedBy ? "Cerrada con Stop" : "Cerrada por tiempo"}</p>
+    <div class="review-grid">${room.round.categories.map(category => `<section class="review-group">
+      <h2>${esc(categoryLabel(category))}</h2>
+      <ul>${room.rows.filter(row => row.category === category).map(row => `<li>
+        <div class="answer-line"><div><strong>${esc(row.word || "Sin respuesta")}</strong><span>${esc(room.players.find(player => player.id === row.playerId)?.name)}</span></div><b>${row.points} pts</b></div>
+        <p class="hint">${esc(row.reason)}</p>
+        <!-- ruling -->
+      </li>`).join("")}</ul>
+    </section>`).join("")}</div>
+    <div class="actions">
+      ${host ? '<button class="button primary" data-action="advance">Confirmar ronda</button>' : '<p class="hint">El anfitrión confirmará la ronda.</p>'}
+      <button class="text-button" data-action="home">Salir</button>
+    </div>
+  </section>`;
+}

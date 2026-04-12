@@ -1,6 +1,6 @@
 import { secondsLeft, validateWord } from "./rules.js";
 import { createConnection, serverClock } from "./connection.js";
-import { entry, home, lobby, sheet } from "./views.js";
+import { entry, home, lobby, review, sheet } from "./views.js";
 
 const view = document.querySelector("#view");
 const notice = document.querySelector("#notice");
@@ -47,7 +47,7 @@ function receive(packet) {
 function announce(text) { notice.textContent = text; }
 
 function render(focus = false) {
-  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode) : active === "lobby" ? lobby(room, invitation()) : active === "playing" ? sheet({ ...room, label: "Ronda" }) : "";
+  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode) : active === "lobby" ? lobby(room, invitation()) : active === "playing" ? sheet({ ...room, label: "Ronda" }) : active === "review" ? review(room) : "";
   updateClock();
   if (focus) view.querySelector("[data-title]")?.focus({ preventScroll: true });
 }
@@ -114,6 +114,7 @@ document.addEventListener("click", event => {
   if (action === "home") { connection.leave(); room = null; show("home"); }
   if (action === "create" || action === "join") show(action);
   if (action === "stop") closeRound();
+  if (action === "advance") connection.send({ type: "advance", roundId: room.round.id });
   if (action === "start") connection.send({ type: "start" });
   if (action === "ready") {
     const ready = !room.players.find(player => player.id === room.self)?.ready;

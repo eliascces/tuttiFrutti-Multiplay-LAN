@@ -123,3 +123,14 @@ input[name="code"] { text-transform: uppercase; letter-spacing: .18em; font-vari
   .round-head { position: sticky; top: 0; z-index: 1; background: var(--sheet); padding-top: 8px; }
   .round-tools { flex-direction: column; align-items: flex-end; gap: 7px; }
 }
+
+
+.review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin-block: 24px; }
+.review-group { border-top: 2px solid var(--line); padding: 12px 0; min-width: 0; }
+.review-group h2 { font-size: 1.04rem; }
+.review-group ul { list-style: none; margin: 0; padding: 0; }
+.review-group li { border-bottom: 1px solid var(--line); padding: 9px 0; overflow-wrap: anywhere; }
+.review-group p { margin: 3px 0; }
+.answer-line { display: flex; justify-content: space-between; gap: 8px 14px; align-items: baseline; }
+.answer-line b { white-space: nowrap; }
+.answer-line span { display: block; color: var(--muted); font-size: .85rem; }
