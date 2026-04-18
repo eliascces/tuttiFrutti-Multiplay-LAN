@@ -147,3 +147,12 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; }
 .standings li { padding: 12px 0; display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .standings small { display: block; color: var(--muted); }
 .rank { color: var(--coral); font: 750 1.4rem var(--display); }
+
+
+@media (max-width: 560px) {
+  .panel { margin-block: 20px; }
+  .answers, .review-grid { grid-template-columns: 1fr; }
+  .round-head { align-items: center; }
+  .invite { align-items: flex-start; flex-direction: column; }
+  .invite > div { width: 100%; }
+}
