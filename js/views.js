@@ -123,3 +123,18 @@ export function finished(room) {
     <div class="actions">${room.host === room.self ? '<button class="button primary" data-action="rematch">Revancha</button>' : '<p class="hint">El anfitrión puede abrir la revancha.</p>'}<button class="text-button" data-action="home">Salir</button></div>
   </section>`;
 }
+
+
+export function practiceMenu(categories) {
+  return `<section class="panel entry"><h1 ${title}>Práctica individual</h1>
+    <p>Tienes dos minutos por letra. Cada palabra que pase la regla de letra y longitud vale 10 puntos.</p>
+    <form id="practice-form">${categoryChecks(categories)}<p class="form-error" id="form-error" role="alert"></p>
+      <div class="actions"><button class="button primary">Empezar práctica</button><button type="button" class="text-button" data-action="home">Volver</button></div>
+    </form></section>`;
+}
+export function practiceResult(practice) {
+  return `<section class="panel standings"><h1 ${title}>Resultado individual</h1><p>Letra <strong>${esc(practice.round.letter)}</strong> · <strong id="practice-total">${practice.score} puntos</strong></p>
+    <ol>${practice.rows.map(row => `<li><span></span><div><strong>${esc(categoryLabel(row.category))}</strong><small>${esc(row.word || "Sin respuesta")} · ${esc(row.reason)}</small></div><b>${row.points} pts</b></li>`).join("")}</ol>
+    <div class="actions"><button class="button primary" data-action="practice-again">Jugar otra letra</button><button class="text-button" data-action="practice">Cambiar categorías</button></div>
+  </section>`;
+}

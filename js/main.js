@@ -1,12 +1,27 @@
-import { secondsLeft, validateWord } from "./rules.js";
+import { DEFAULT_CATEGORIES, DEFAULT_SECONDS, letterDeck, practicePoints, secondsLeft, validateWord } from "./rules.js";
 import { createConnection, serverClock } from "./connection.js";
-import { entry, finished, home, lobby, review, sheet } from "./views.js";
+import { entry, finished, home, lobby, practiceMenu, practiceResult, review, sheet } from "./views.js";
 
 const view = document.querySelector("#view");
 const notice = document.querySelector("#notice");
 const inviteCode = new URLSearchParams(location.search).get("sala")?.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6) ?? "";
 let active = inviteCode ? "join" : "home";
 let room;
+const practice = { categories: [...DEFAULT_CATEGORIES], draw: letterDeck(), number: 0 };
+function beginPractice() {
+  practice.round = { number: ++practice.number, categories: practice.categories, letter: practice.draw(), deadline: Date.now() + DEFAULT_SECONDS * 1000 };
+  show("solo");
+}
+function finishPractice() {
+  const answers = answersSnapshot();
+  practice.rows = practice.categories.map(category => {
+    const word = answers[category];
+    const check = validateWord(word, practice.round.letter);
+    return { category, word, reason: check.reason, points: practicePoints(word, practice.round.letter) };
+  });
+  practice.score = practice.rows.reduce((total, row) => total + row.points, 0);
+  show("solo-result");
+}
 let network = { addresses: [] };
 fetch("/api/info").then(response => response.json()).then(info => {
   network = info;
@@ -47,7 +62,7 @@ function receive(packet) {
 function announce(text) { notice.textContent = text; }
 
 function render(focus = false) {
-  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode) : active === "lobby" ? lobby(room, invitation()) : active === "playing" ? sheet({ ...room, label: "Ronda" }) : active === "review" ? review(room) : active === "finished" ? finished(room) : "";
+  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode) : active === "lobby" ? lobby(room, invitation()) : active === "playing" ? sheet({ ...room, label: "Ronda" }) : active === "review" ? review(room) : active === "finished" ? finished(room) : active === "practice" ? practiceMenu(practice.categories) : active === "solo" ? sheet({ round: practice.round, own: {}, canPlay: true, label: "Práctica" }) : active === "solo-result" ? practiceResult(practice) : "";
   updateClock();
   if (focus) view.querySelector("[data-title]")?.focus({ preventScroll: true });
 }
@@ -60,8 +75,10 @@ function setWordFeedback(input, letter) {
 
 document.addEventListener("input", event => {
   const input = event.target;
-  if (input.form?.id !== "answers" || active !== "playing") return;
-  setWordFeedback(input, room.round.letter);
+  if (input.form?.id !== "answers") return;
+  const isSolo = active === "solo";
+  setWordFeedback(input, isSolo ? practice.round.letter : room.round.letter);
+  if (isSolo) return;
   const feedback = document.querySelector("#save-status");
   const sent = connection.send({ type: "draft", requestId: ++draftVersion, roundId: room.round.id, answers: answersSnapshot() });
   feedback.textContent = sent ? "Guardando…" : "Sin conexión. Respuestas pendientes.";
@@ -73,14 +90,19 @@ function answersSnapshot() {
 }
 
 function closeRound() {
+  if (active === "solo") { finishPractice(); return; }
   if (!room || active !== "playing") return;
   if (!connection.send({ type: "stop", roundId: room.round.id, answers: answersSnapshot() })) announce("No hay conexión con la sala.");
 }
 
 function updateClock() {
   const timer = document.querySelector("#timer");
-  if (!timer || !room?.round) return;
-  const remaining = secondsLeft(room.round.deadline, clock.now());
+  if (!timer) return;
+  const isSolo = active === "solo";
+  const round = isSolo ? practice.round : room?.round;
+  if (!round) return;
+  const remaining = secondsLeft(round.deadline, isSolo ? Date.now() : clock.now());
+  if (isSolo && remaining === 0) { finishPractice(); return; }
   const text = Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
   if (timer.textContent !== text) timer.textContent = text;
   timer.closest(".timer").classList.toggle("urgent", remaining <= 15);
@@ -115,6 +137,8 @@ document.addEventListener("click", event => {
   if (action === "home") { connection.leave(); room = null; show("home"); }
   if (action === "create" || action === "join") show(action);
   if (action === "stop") closeRound();
+  if (action === "practice") { practice.number = 0; show("practice"); }
+  if (action === "practice-again") beginPractice();
   if (action === "rematch") connection.send({ type: "rematch" });
   if (action === "resolve") connection.send({ type: "resolve", roundId: room.round.id, rowId: control.dataset.id, accept: control.dataset.verdict === "yes" });
   if (action === "advance") connection.send({ type: "advance", roundId: room.round.id });
@@ -126,6 +150,15 @@ document.addEventListener("click", event => {
   if (action === "copy") void copyInvitation();
 });
 document.addEventListener("submit", event => {
+  if (event.target.id === "answers") { event.preventDefault(); return; }
+  if (event.target.id === "practice-form") {
+    event.preventDefault();
+    const chosen = new FormData(event.target).getAll("categories");
+    if (!chosen.length) { event.target.querySelector("#form-error").textContent = "Elige al menos una categoría."; return; }
+    practice.categories = chosen;
+    beginPractice();
+    return;
+  }
   if (event.target.matches(".challenge-form")) {
     event.preventDefault();
     const values = new FormData(event.target);
