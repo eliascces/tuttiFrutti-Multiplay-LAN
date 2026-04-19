@@ -66,6 +66,8 @@ export function connectGame(server) {
     publish(room);
   }
   sockets.on("connection", socket => {
+    socket.alive = true;
+    socket.on("pong", () => { socket.alive = true; });
     socket.on("error", () => socket.terminate());
     socket.on("close", () => {
       if (socket.room && lobby.disconnect(socket.room, socket.player, socket)) publish(socket.room);
@@ -84,6 +86,13 @@ export function connectGame(server) {
   });
   const sweep = setInterval(() => lobby.sweep().forEach(publish), 15000);
   sweep.unref();
-  sockets.on("close", () => clearInterval(sweep));
+  const heartbeat = setInterval(() => {
+    for (const client of sockets.clients) {
+      if (!client.alive) client.terminate();
+      else { client.alive = false; client.ping(); }
+    }
+  }, 15000);
+  heartbeat.unref();
+  sockets.on("close", () => { clearInterval(sweep); clearInterval(heartbeat); });
   return sockets;
 }

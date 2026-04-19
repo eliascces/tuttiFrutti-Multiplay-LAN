@@ -36,7 +36,16 @@ function invitation() {
 let connectionStatus = "idle";
 let draftVersion = 0;
 const clock = serverClock();
-const connection = createConnection({ onPacket: receive, onStatus: state => { connectionStatus = state; } });
+const connection = createConnection({ onPacket: receive, onStatus: setConnectionStatus });
+const statusLabels = { connecting: "Conectando con la sala…", reconnecting: "Recuperando la conexión…", offline: "Se perdió la conexión con la sala.", online: "Conectado a la sala" };
+
+function setConnectionStatus(state) {
+  connectionStatus = state;
+  const banner = document.querySelector("#connection");
+  banner.hidden = state === "idle";
+  banner.dataset.state = state;
+  banner.textContent = statusLabels[state] ?? "";
+}
 
 function receive(packet) {
   if (packet.type === "state") {

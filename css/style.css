@@ -156,3 +156,8 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; }
   .invite { align-items: flex-start; flex-direction: column; }
   .invite > div { width: 100%; }
 }
+
+
+.connection { padding: 8px 0 0; color: var(--muted); font-size: .88rem; }
+.connection[data-state="offline"], .connection[data-state="reconnecting"] { color: var(--coral); }
+.connection[data-state="online"] { color: var(--green); }
