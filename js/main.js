@@ -45,6 +45,13 @@ function setConnectionStatus(state) {
   banner.hidden = state === "idle";
   banner.dataset.state = state;
   banner.textContent = statusLabels[state] ?? "";
+  if (state === "offline") {
+    const retry = document.createElement("button");
+    retry.className = "text-button";
+    retry.dataset.action = "retry";
+    retry.textContent = "Reintentar conexión";
+    banner.append(" ", retry);
+  }
 }
 
 function receive(packet) {
@@ -157,6 +164,7 @@ document.addEventListener("click", event => {
     if (!connection.send({ type: "ready", ready })) announce("No hay conexión con la sala.");
   }
   if (action === "copy") void copyInvitation();
+  if (action === "retry") connection.retry();
 });
 document.addEventListener("submit", event => {
   if (event.target.id === "answers") { event.preventDefault(); return; }
@@ -187,3 +195,4 @@ document.addEventListener("submit", event => {
   connection.enter({ type: event.target.dataset.kind, name: data.get("name"), code: data.get("code") });
 });
 render();
+connection.restore();

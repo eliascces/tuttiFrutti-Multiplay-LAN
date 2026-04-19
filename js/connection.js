@@ -19,7 +19,18 @@ export function serverClock() {
 export function createConnection({ onPacket, onStatus }) {
   let socket;
   let pending;
-  let session;
+  let session = readSession();
+  function readSession() {
+    try { return JSON.parse(sessionStorage.getItem("tutifruti.session")); } catch { return null; }
+  }
+  function saveSession() {
+    try {
+      if (session) sessionStorage.setItem("tutifruti.session", JSON.stringify(session));
+      else sessionStorage.removeItem("tutifruti.session");
+    } catch {
+      // Socket play still works if storage is unavailable.
+    }
+  }
   let retry;
   let attempts = 0;
   const send = packet => {
@@ -42,26 +53,29 @@ export function createConnection({ onPacket, onStatus }) {
       if (socket !== current) return;
       const packet = JSON.parse(event.data);
       if (packet.type === "session") {
-        session = { code: packet.code, token: packet.token };
+        session = { code: packet.code, token: packet.token, name: packet.name };
+        saveSession();
         pending = null;
         attempts = 0;
         onStatus("online");
       }
       if (packet.type === "error") {
         if (packet.requestId === "entry") pending = null;
-        if (packet.requestId === "resume") session = null;
+        if (packet.requestId === "resume") { session = null; saveSession(); onStatus("idle"); }
       }
       onPacket(packet);
     });
     current.addEventListener("close", event => {
       if (socket !== current) return;
       onStatus("offline");
-      if (event.code === 4000) { session = null; return; }
+      if (event.code === 4000) { session = null; saveSession(); return; }
       if (session && attempts < 6) retry = setTimeout(connect, Math.min(1000 * 2 ** attempts++, 12000));
     });
   }
   return {
     send,
+    remembered: () => session,
+    restore() { if (session) connect(); },
     enter(packet) {
       pending = { ...packet, requestId: "entry" };
       if (!send(pending)) connect();
@@ -70,6 +84,7 @@ export function createConnection({ onPacket, onStatus }) {
     leave() {
       clearTimeout(retry);
       session = pending = null;
+      saveSession();
       socket?.close();
       socket = null;
       onStatus("idle");
