@@ -25,7 +25,7 @@ export function home() {
 export function entry(join = false, code = "") {
   return `<section class="panel entry">
     <h1 ${title}>${join ? "Unirse a una sala" : "Crear sala"}</h1>
-    <p>${join ? "Usa el código que te compartió el anfitrión." : "Elige el nombre que verán los demás jugadores."}</p>
+    <p>${join ? "Usa el código que te compartió el anfitrión de una sala que aún esté esperando." : "Elige el nombre que verán los demás jugadores."}</p>
     <form id="entry-form" data-kind="${join ? "join" : "create"}">
       <label>Tu nombre<input name="name" maxlength="24" autocomplete="nickname" placeholder="Ej. Andrea" required></label>
       ${join ? `<label>Código de sala<input name="code" maxlength="6" minlength="6" autocomplete="off" spellcheck="false" autocapitalize="characters" value="${esc(code)}" required></label>` : ""}
