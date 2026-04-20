@@ -57,11 +57,16 @@ function setConnectionStatus(state) {
 function receive(packet) {
   if (packet.type === "state") {
     const previousId = room?.round?.id;
+    const previousHost = room?.host;
     room = packet;
     clock.sync(packet.now);
     const next = packet.stage;
     if (active !== next || previousId !== packet.round?.id) show(next);
     else if (next !== "playing") render();
+    if (previousHost && previousHost !== room.host) {
+      const host = room.players.find(player => player.id === room.host);
+      if (host) announce(host.id === room.self ? "Ahora eres anfitrión de la sala." : host.name + " es el nuevo anfitrión.");
+    }
   }
   if (packet.type === "saved" && active === "playing" && packet.roundId === room.round.id && packet.requestId === draftVersion) {
     const feedback = document.querySelector("#save-status");
