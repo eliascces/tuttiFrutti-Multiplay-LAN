@@ -135,6 +135,9 @@ function updateClock() {
   timer.closest(".timer").classList.toggle("urgent", remaining <= 15);
 }
 setInterval(updateClock, 200);
+window.visualViewport?.addEventListener("resize", () => {
+  document.documentElement.classList.toggle("keyboard-open", window.visualViewport.height < window.innerHeight - 120);
+});
 
 function show(next) {
   active = next;

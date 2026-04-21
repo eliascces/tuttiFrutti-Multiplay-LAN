@@ -79,7 +79,7 @@ export function sheet({ round, own, canPlay, label }) {
     </div>
     <p id="save-status" class="hint" role="status"></p>
     ${canPlay ? `<form id="answers" class="answers" autocomplete="off">
-      ${round.categories.map(id => `<label>${esc(categoryLabel(id))}<input name="${esc(id)}" maxlength="80" value="${esc(own[id])}" aria-describedby="word-${esc(id)}" placeholder="Escribe una palabra"><span id="word-${esc(id)}" class="word-status"></span></label>`).join("")}
+      ${round.categories.map(id => `<label>${esc(categoryLabel(id))}<input name="${esc(id)}" maxlength="80" enterkeyhint="next" value="${esc(own[id])}" aria-describedby="word-${esc(id)}" placeholder="Escribe una palabra"><span id="word-${esc(id)}" class="word-status"></span></label>`).join("")}
     </form>` : '<p>Estás viendo esta ronda. Podrás participar en la siguiente.</p>'}
     <button class="text-button" data-action="home">Salir</button>
   </section>`;

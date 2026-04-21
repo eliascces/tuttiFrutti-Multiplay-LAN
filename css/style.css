@@ -161,3 +161,10 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; }
 .connection { padding: 8px 0 0; color: var(--muted); font-size: .88rem; }
 .connection[data-state="offline"], .connection[data-state="reconnecting"] { color: var(--coral); }
 .connection[data-state="online"] { color: var(--green); }
+
+
+.answers input { scroll-margin-block: 9rem 1.5rem; }
+@media (max-width: 560px) {
+  .keyboard-open .round-head { position: static; }
+  .sheet { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+}
