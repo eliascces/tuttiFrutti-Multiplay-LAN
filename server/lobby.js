@@ -39,7 +39,7 @@ export function createLobby({ now = Date.now } = {}) {
 
   function get(code) {
     const room = rooms.get(typeof code === "string" ? code.trim().toUpperCase() : "");
-    requireRoom(room, "No encontramos esa sala. Comprueba el código.");
+    requireRoom(room, "No encontramos esa sala. Comprueba el código o crea una sala nueva si ya caducó.");
     return room;
   }
 

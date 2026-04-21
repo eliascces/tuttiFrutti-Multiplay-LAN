@@ -4,7 +4,7 @@ import { entry, finished, home, lobby, practiceMenu, practiceResult, review, she
 
 const view = document.querySelector("#view");
 const notice = document.querySelector("#notice");
-const inviteCode = new URLSearchParams(location.search).get("sala")?.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6) ?? "";
+let inviteCode = new URLSearchParams(location.search).get("sala")?.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6) ?? "";
 let active = inviteCode ? "join" : "home";
 let room;
 const practice = { categories: [...DEFAULT_CATEGORIES], draw: letterDeck(), number: 0 };
@@ -37,6 +37,7 @@ let connectionStatus = "idle";
 let draftVersion = 0;
 const clock = serverClock();
 const connection = createConnection({ onPacket: receive, onStatus: setConnectionStatus });
+let remembered = connection.remembered();
 const statusLabels = { connecting: "Conectando con la sala…", reconnecting: "Recuperando la conexión…", offline: "Se perdió la conexión con la sala.", online: "Conectado a la sala" };
 
 function setConnectionStatus(state) {
@@ -73,6 +74,11 @@ function receive(packet) {
     feedback.textContent = "Respuestas guardadas";
   }
   if (packet.type === "error") {
+    if (packet.requestId === "resume") {
+      inviteCode = remembered?.code ?? inviteCode;
+      room = null;
+      show("join");
+    }
     const error = document.querySelector("#form-error");
     if (error) error.textContent = packet.message;
     else if (active === "playing") document.querySelector("#save-status").textContent = packet.message;
@@ -83,7 +89,7 @@ function receive(packet) {
 function announce(text) { notice.textContent = text; }
 
 function render(focus = false) {
-  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode) : active === "lobby" ? lobby(room, invitation()) : active === "playing" ? sheet({ ...room, label: "Ronda" }) : active === "review" ? review(room) : active === "finished" ? finished(room) : active === "practice" ? practiceMenu(practice.categories) : active === "solo" ? sheet({ round: practice.round, own: {}, canPlay: true, label: "Práctica" }) : active === "solo-result" ? practiceResult(practice) : "";
+  view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode, remembered?.name) : active === "lobby" ? lobby(room, invitation()) : active === "playing" ? sheet({ ...room, label: "Ronda" }) : active === "review" ? review(room) : active === "finished" ? finished(room) : active === "practice" ? practiceMenu(practice.categories) : active === "solo" ? sheet({ round: practice.round, own: {}, canPlay: true, label: "Práctica" }) : active === "solo-result" ? practiceResult(practice) : "";
   updateClock();
   if (focus) view.querySelector("[data-title]")?.focus({ preventScroll: true });
 }
@@ -155,7 +161,7 @@ async function copyInvitation() {
 document.addEventListener("click", event => {
   const control = event.target.closest("[data-action]");
   const action = control?.dataset.action;
-  if (action === "home") { connection.leave(); room = null; show("home"); }
+  if (action === "home") { connection.leave(); room = remembered = null; show("home"); }
   if (action === "create" || action === "join") show(action);
   if (action === "stop") closeRound();
   if (action === "practice") { practice.number = 0; show("practice"); }
