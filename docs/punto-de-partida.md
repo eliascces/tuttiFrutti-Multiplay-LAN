@@ -9,3 +9,8 @@ En Chromium, la práctica arranca con seis de diez categorías y un reloj de 120
 
 
 El README inicial anunciaba salas de hasta ocho personas. La versión revisada solo sirve archivos HTTP y no abre una conexión WebSocket durante una partida.
+
+
+## Casos de revisión
+
+La sala contempla nombres de hasta 24 caracteres. Los resultados deben envolver respuestas de 80 caracteres y conservar tildes y ñ. En móvil se revisa la mesa con el teclado virtual abierto.

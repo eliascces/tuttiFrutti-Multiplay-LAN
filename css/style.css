@@ -168,3 +168,9 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; }
   .keyboard-open .round-head { position: static; }
   .sheet { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
 }
+
+
+.answer-line > div, .players li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.invite > div { min-width: 0; }
+.standings li > div { min-width: 0; }
+.letter strong { overflow-wrap: anywhere; }
