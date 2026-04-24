@@ -91,7 +91,10 @@ function announce(text) { notice.textContent = text; }
 function render(focus = false) {
   view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode, remembered?.name) : active === "lobby" ? lobby(room, invitation()) : active === "playing" ? sheet({ ...room, label: "Ronda" }) : active === "review" ? review(room) : active === "finished" ? finished(room) : active === "practice" ? practiceMenu(practice.categories) : active === "solo" ? sheet({ round: practice.round, own: {}, canPlay: true, label: "Práctica" }) : active === "solo-result" ? practiceResult(practice) : "";
   updateClock();
-  if (focus) view.querySelector("[data-title]")?.focus({ preventScroll: true });
+  if (focus) {
+    const destination = view.querySelector(".entry input") ?? view.querySelector("[data-title]");
+    destination?.focus({ preventScroll: true });
+  }
 }
 
 function setWordFeedback(input, letter) {
@@ -140,6 +143,7 @@ window.visualViewport?.addEventListener("resize", () => {
 });
 
 function show(next) {
+  window.scrollTo({ top: 0, behavior: "instant" });
   active = next;
   announce("");
   render(true);
@@ -179,6 +183,12 @@ document.addEventListener("click", event => {
   }
   if (action === "copy") void copyInvitation();
   if (action === "retry") connection.retry();
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Enter" || event.isComposing || event.target.form?.id !== "answers") return;
+  event.preventDefault();
+  const fields = [...event.target.form.querySelectorAll("input")];
+  (fields[fields.indexOf(event.target) + 1] ?? view.querySelector(".stop"))?.focus();
 });
 document.addEventListener("submit", event => {
   if (event.target.id === "answers") { event.preventDefault(); return; }
