@@ -174,3 +174,7 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; }
 .invite > div { min-width: 0; }
 .standings li > div { min-width: 0; }
 .letter strong { overflow-wrap: anywhere; }
+
+
+.answers input[aria-invalid="true"] { border: 2px solid var(--coral); background: #fff1e7; }
+.answers input[aria-invalid="true"] + .word-status { color: var(--coral); font-weight: 720; }
