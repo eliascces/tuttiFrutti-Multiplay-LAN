@@ -178,3 +178,11 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; }
 
 .answers input[aria-invalid="true"] { border: 2px solid var(--coral); background: #fff1e7; }
 .answers input[aria-invalid="true"] + .word-status { color: var(--coral); font-weight: 720; }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .button, .text-button { transition: background-color 140ms ease, color 140ms ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+}
