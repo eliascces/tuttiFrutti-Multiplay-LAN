@@ -135,7 +135,9 @@ function updateClock() {
   if (isSolo && remaining === 0) { finishPractice(); return; }
   const text = Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
   if (timer.textContent !== text) timer.textContent = text;
-  timer.closest(".timer").classList.toggle("urgent", remaining <= 15);
+  const timerGroup = timer.closest(".timer");
+  timerGroup.classList.toggle("urgent", remaining <= 15);
+  timerGroup.firstElementChild.textContent = remaining <= 15 ? "Últimos segundos" : "Tiempo";
 }
 setInterval(updateClock, 200);
 window.visualViewport?.addEventListener("resize", () => {
