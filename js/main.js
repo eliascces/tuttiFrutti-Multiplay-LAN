@@ -137,7 +137,8 @@ function updateClock() {
   if (timer.textContent !== text) timer.textContent = text;
   const timerGroup = timer.closest(".timer");
   timerGroup.classList.toggle("urgent", remaining <= 15);
-  timerGroup.firstElementChild.textContent = remaining <= 15 ? "Últimos segundos" : "Tiempo";
+  const timerLabel = remaining <= 15 ? "Últimos segundos" : "Tiempo";
+  if (timerGroup.firstElementChild.textContent !== timerLabel) timerGroup.firstElementChild.textContent = timerLabel;
 }
 setInterval(updateClock, 200);
 window.visualViewport?.addEventListener("resize", () => {

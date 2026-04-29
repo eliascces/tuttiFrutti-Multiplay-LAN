@@ -186,3 +186,8 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
 }
+
+
+.timer { min-width: 9ch; }
+.timer strong { min-width: 4ch; text-align: end; }
+@media (max-width: 560px) { .timer { justify-content: flex-end; min-width: 0; } }
