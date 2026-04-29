@@ -52,7 +52,7 @@ export function createLobby({ now = Date.now } = {}) {
 
   function state(room, player) {
     return { type: "state", code: room.code, stage: room.stage, host: room.host,
-      self: player.id, now: now(), settings: room.settings, canStart: room.stage === "lobby" && canStart(room),
+      self: player.id, now: now(), settings: room.settings, rematch: Boolean(room.rematch), canStart: room.stage === "lobby" && canStart(room),
       canPlay: room.round?.drafts.has(player.id) ?? false,
       own: room.round?.drafts.get(player.id) ?? {},
       history: room.history ?? [],

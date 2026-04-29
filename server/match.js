@@ -89,6 +89,7 @@ export function matchActions({ now = Date.now, publish }) {
   function rematch(room, player) {
     requireRoom(room?.stage === "finished" && room.host === player.id, "Solo el anfitrión puede abrir la revancha.");
     room.stage = "lobby";
+    room.rematch = true;
     room.draw = null;
     room.history = [];
     room.round = null;

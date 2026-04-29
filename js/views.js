@@ -39,6 +39,7 @@ export function entry(join = false, code = "", name = "") {
 export function lobby(room, address) {
   return `<section class="panel">
     <h1 ${title}>Sala de espera</h1>
+    ${room.rematch ? '<p class="hint">Revancha. Se conservan las reglas de la mesa.</p>' : ""}
     <div class="invite">
       <div><span>Código de sala</span><strong id="room-code">${esc(room.code)}</strong></div>
       <div><span>Dirección para invitar</span><a id="share-address" href="${esc(address)}">${esc(address)}</a></div>
