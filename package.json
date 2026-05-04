@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "lan": "node server.js --lan"
+    "lan": "node server.js --lan",
+    "test": "node --test"
   },
   "keywords": [
     "tutifruti",
