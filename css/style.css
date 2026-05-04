@@ -191,3 +191,7 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; }
 .timer { min-width: 9ch; }
 .timer strong { min-width: 4ch; text-align: end; }
 @media (max-width: 560px) { .timer { justify-content: flex-end; min-width: 0; } }
+
+
+@media (max-width: 370px) { .site { padding-inline: 12px; } .setting-numbers { grid-template-columns: 1fr; } .home-actions { gap: 8px; } .home-actions .button { padding-inline: .85rem; } }
+@media (min-width: 850px) { .answers label { padding-block: 8px 9px; } }
