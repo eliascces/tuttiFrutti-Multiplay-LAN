@@ -35,6 +35,9 @@ function invitation() {
 }
 let connectionStatus = "idle";
 let draftVersion = 0;
+let draftTimer;
+let draftPending = false;
+let seenReconnection = false;
 const clock = serverClock();
 const connection = createConnection({ onPacket: receive, onStatus: setConnectionStatus });
 let remembered = connection.remembered();
@@ -42,6 +45,7 @@ const statusLabels = { connecting: "Conectando con la sala…", reconnecting: "R
 
 function setConnectionStatus(state) {
   connectionStatus = state;
+  if (state === "reconnecting") seenReconnection = true;
   const banner = document.querySelector("#connection");
   banner.hidden = state === "idle";
   banner.dataset.state = state;
@@ -64,12 +68,15 @@ function receive(packet) {
     const next = packet.stage;
     if (active !== next || previousId !== packet.round?.id) show(next);
     else if (next !== "playing") render();
+    else if (seenReconnection && draftPending) sendDraft();
+    seenReconnection = false;
     if (previousHost && previousHost !== room.host) {
       const host = room.players.find(player => player.id === room.host);
       if (host) announce(host.id === room.self ? "Ahora eres anfitrión de la sala." : host.name + " es el nuevo anfitrión.");
     }
   }
   if (packet.type === "saved" && active === "playing" && packet.roundId === room.round.id && packet.requestId === draftVersion) {
+    draftPending = false;
     const feedback = document.querySelector("#save-status");
     feedback.textContent = "Respuestas guardadas";
   }
@@ -109,10 +116,17 @@ document.addEventListener("input", event => {
   const isSolo = active === "solo";
   setWordFeedback(input, isSolo ? practice.round.letter : room.round.letter);
   if (isSolo) return;
-  const feedback = document.querySelector("#save-status");
-  const sent = connection.send({ type: "draft", requestId: ++draftVersion, roundId: room.round.id, answers: answersSnapshot() });
-  feedback.textContent = sent ? "Guardando…" : "Sin conexión. Respuestas pendientes.";
+  draftPending = true;
+  draftVersion += 1;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(sendDraft, 140);
 });
+
+function sendDraft() {
+  if (active !== "playing" || !draftPending) return;
+  const sent = connection.send({ type: "draft", requestId: draftVersion, roundId: room.round.id, answers: answersSnapshot() });
+  document.querySelector("#save-status").textContent = sent ? "Guardando…" : "Sin conexión. Respuestas pendientes.";
+}
 
 function answersSnapshot() {
   const form = document.querySelector("#answers");
@@ -122,6 +136,7 @@ function answersSnapshot() {
 function closeRound() {
   if (active === "solo") { finishPractice(); return; }
   if (!room || active !== "playing") return;
+  clearTimeout(draftTimer);
   if (!connection.send({ type: "stop", roundId: room.round.id, answers: answersSnapshot() })) announce("No hay conexión con la sala.");
 }
 
@@ -146,6 +161,8 @@ window.visualViewport?.addEventListener("resize", () => {
 });
 
 function show(next) {
+  clearTimeout(draftTimer);
+  draftPending = false;
   window.scrollTo({ top: 0, behavior: "instant" });
   active = next;
   announce("");
