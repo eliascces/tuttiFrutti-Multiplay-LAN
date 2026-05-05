@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_CATEGORIES, DEFAULT_SECONDS, LETTERS, letterDeck, practicePoints, wordKey } from "../js/rules.js";
+import { DEFAULT_CATEGORIES, DEFAULT_SECONDS, LETTERS, letterDeck, practicePoints, scoreRows, wordKey } from "../js/rules.js";
 
 test("practice preserves defaults and validates every answer consistently", () => {
   assert.equal(DEFAULT_SECONDS, 120);
@@ -17,4 +17,11 @@ test("las tildes se comparan eñe aparte", () => {
   assert.equal(wordKey("a\u0301rbol     alto"), "ARBOL ALTO");
   assert.equal(wordKey("niño"), "NIÑO");
   assert.notEqual(wordKey("niño"), wordKey("nino"));
+});
+
+
+test("distingue duplicados, únicos e inválidos dentro de cada categoría", () => {
+  const words = [["place","Ávila"],["place","  avila "],["place","Arequipa"],["name","Avila"],["name","A"],["name",""]];
+  const rows = scoreRows(words.map(([category,word]) => ({ category, word })), "A");
+  assert.deepEqual(rows.map(row => row.points), [5, 5, 10, 10, 0, 0]);
 });
