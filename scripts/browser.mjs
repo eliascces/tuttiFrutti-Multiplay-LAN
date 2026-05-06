@@ -16,6 +16,7 @@ try {
   if (shots) await mkdir(shots, { recursive: true });
   browser = await chromium.launch({ executablePath: process.env.TUTTI_CHROME || undefined });
   await practice();
+  await multiplayer();
 } finally {
   await browser?.close();
   await new Promise(resolve => sockets.close(resolve));
@@ -52,4 +53,59 @@ async function practice() {
   assert.deepEqual(errors, []);
   await page.close();
   console.log("Chromium: práctica y reinicio");
+}
+
+
+async function joinAs(page, code, name) {
+  await page.goto(url);
+  await page.getByRole("button", { name: "Unirse", exact: true }).click();
+  await page.getByLabel("Tu nombre").fill(name);
+  await page.getByLabel("Código de sala").fill(code);
+  await page.getByRole("button", { name: "Unirse", exact: true }).click();
+  await page.getByRole("heading", { name: "Sala de espera" }).waitFor();
+}
+
+async function multiplayer() {
+  const host = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const errors = [];
+  for (const page of [host, mobile]) page.on("pageerror", error => errors.push(error.message));
+  await host.goto(url);
+  await host.getByRole("button", { name: "Crear sala", exact: true }).click();
+  await host.getByLabel("Tu nombre").fill("María");
+  await host.getByRole("button", { name: "Crear sala", exact: true }).click();
+  await host.getByRole("heading", { name: "Sala de espera" }).waitFor();
+  const code = await host.locator("#room-code").textContent();
+  assert.match(code, /^[A-Z]{6}$/);
+  await joinAs(mobile, code, "José");
+  await host.getByText("José", { exact: true }).waitFor();
+  await host.getByLabel("Rondas", { exact: true }).fill("1");
+  await host.getByRole("button", { name: "Guardar ajustes" }).click();
+  await mobile.getByText("120 s · 1 rondas").waitFor();
+  await capture(host, "sala");
+  await host.getByRole("button", { name: "Estoy listo" }).click();
+  await mobile.getByRole("button", { name: "Estoy listo" }).click();
+  await host.getByRole("button", { name: "Iniciar partida" }).click();
+  await mobile.getByRole("heading", { name: "Ronda 1" }).waitFor();
+  const letter = await host.locator(".letter strong").textContent();
+  assert.equal(await mobile.locator(".letter strong").textContent(), letter);
+  const shared = letter + "manda";
+  await host.getByLabel("Nombre", { exact: true }).fill(shared);
+  await mobile.getByLabel("Nombre", { exact: true }).fill(shared.toLowerCase());
+  await mobile.getByText("Respuestas guardadas").waitFor();
+  await capture(mobile, "ronda-movil");
+  await host.getByRole("button", { name: "Stop" }).click();
+  await mobile.getByRole("heading", { name: "Respuestas de la ronda 1" }).waitFor();
+  assert.equal(await host.getByText("5 pts", { exact: true }).count(), 2);
+  await capture(host, "revision");
+  await host.getByRole("button", { name: "Confirmar ronda" }).click();
+  await mobile.getByRole("heading", { name: "Clasificación" }).waitFor();
+  assert.equal(await mobile.locator(".rank").allTextContents().then(ranks => ranks.join("")), "1.1.");
+  await capture(host, "clasificacion");
+  await host.getByRole("button", { name: "Revancha" }).click();
+  await mobile.getByRole("heading", { name: "Sala de espera" }).waitFor();
+  assert.deepEqual(errors, []);
+  await host.close();
+  await mobile.close();
+  console.log("Chromium: dos navegadores, Stop, duplicados, empate y revancha");
 }
