@@ -37,3 +37,24 @@ test("ocho personas completan una ronda y hay aviso para una novena", async t =>
   const scores = await players.at(-1).wait("state", state => state.stage === "review");
   assert.equal(scores.rows.length, 48);
 });
+
+
+test("las salas mantienen listas y etapas separadas", async t => {
+  const connect = await fixture(t);
+  const first = await enter(connect, "Ana");
+  const second = await enter(connect, "Ana");
+  const visitor = await enter(connect, "Sol", first.session.code);
+  assert.notEqual(first.session.code, second.session.code);
+  first.send("ready", { ready: true });
+  visitor.send("ready", { ready: true });
+  await first.wait("state", state => state.canStart);
+  first.send("start");
+  const opened = await first.wait("state", state => state.stage === "playing");
+  first.send("stop", { roundId: opened.round.id, answers: { name: opened.round.letter + "na" } });
+  await first.wait("state", state => state.stage === "review");
+  second.send("ready", { ready: true });
+  const stillWaiting = await second.wait("state", state => state.players[0].ready);
+  assert.equal(stillWaiting.stage, "lobby");
+  assert.equal(stillWaiting.players.length, 1);
+  assert.deepEqual(stillWaiting.rows, []);
+});
