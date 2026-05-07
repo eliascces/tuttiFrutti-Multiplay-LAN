@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { once, EventEmitter } from "node:events";
+import { createLobby } from "../server/lobby.js";
+import { matchActions } from "../server/match.js";
+
+function matchFixture(seconds) {
+  const lobby = createLobby();
+  const events = new EventEmitter();
+  const match = matchActions({ publish: room => events.emit("changed", room) });
+  const { room, player } = lobby.create("Ana", {});
+  const other = lobby.join(room.code, "Paz", {}).player;
+  room.settings.seconds = seconds;
+  player.ready = other.ready = true;
+  lobby.start(room, player);
+  match.open(room);
+  return { room, player, other, lobby, match, events };
+}
+
+test("Stop cierra una sola vez y mantiene la entrega final", () => {
+  const { room, player, match, events } = matchFixture(30);
+  let changes = 0;
+  events.on("changed", () => { changes += 1; });
+  const name = room.round.letter + "na";
+  const action = { roundId: room.round.id, answers: { name } };
+  match.stop(room, player, action);
+  match.stop(room, player, action);
+  assert.equal(changes, 1);
+  assert.equal(room.round.rows[0].word, name);
+});
+
+test("vencer el reloj publica una sola revisión automática", async () => {
+  const { room, player, match, events } = matchFixture(.05);
+  const hold = setTimeout(() => {}, 1000);
+  try {
+    match.draft(room, player, { roundId: room.round.id, answers: { name: room.round.letter + "na" } });
+    await once(events, "changed");
+    assert.equal(room.stage, "review");
+    assert.equal(room.round.stoppedBy, null);
+    assert.equal(room.round.rows[0].points, 10);
+  } finally { clearTimeout(hold); }
+});
