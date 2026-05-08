@@ -77,3 +77,21 @@ test("un borrador permanece privado hasta abrir revisión", async t => {
   const revealed = await other.wait("state", state => state.stage === "review");
   assert.ok(revealed.rows.some(row => row.word === name));
 });
+
+
+test("reconectar devuelve el último borrador propio", async t => {
+  const connect = await fixture(t);
+  const host = await enter(connect, "Inés");
+  const other = await enter(connect, "Luisa", host.session.code);
+  for (const client of [host, other]) client.send("ready", { ready: true });
+  await host.wait("state", state => state.canStart);
+  host.send("start");
+  const start = await other.wait("state", state => state.stage === "playing");
+  const name = start.round.letter + "na";
+  other.send("draft", { roundId: start.round.id, answers: { name } });
+  await other.wait("saved");
+  other.peer.close();
+  const back = await connect();
+  back.send("resume", { code: other.session.code, token: other.session.token });
+  assert.equal((await back.wait("state")).own.name, name);
+});
