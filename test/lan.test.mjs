@@ -58,3 +58,22 @@ test("las salas mantienen listas y etapas separadas", async t => {
   assert.equal(stillWaiting.players.length, 1);
   assert.deepEqual(stillWaiting.rows, []);
 });
+
+
+test("un borrador permanece privado hasta abrir revisión", async t => {
+  const connect = await fixture(t);
+  const host = await enter(connect, "Cora");
+  const other = await enter(connect, "Paz", host.session.code);
+  for (const client of [host, other]) client.send("ready", { ready: true });
+  await host.wait("state", state => state.canStart);
+  host.send("start");
+  const start = await other.wait("state", state => state.stage === "playing");
+  const name = start.round.letter + "la";
+  host.send("draft", { roundId: start.round.id, answers: { name }, requestId: 1 });
+  assert.equal((await host.wait("saved")).answers.name, name);
+  assert.deepEqual(start.own, {});
+  assert.deepEqual(start.rows, []);
+  host.send("stop", { roundId: start.round.id, answers: { name } });
+  const revealed = await other.wait("state", state => state.stage === "review");
+  assert.ok(revealed.rows.some(row => row.word === name));
+});
