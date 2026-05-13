@@ -92,11 +92,15 @@ async function multiplayer() {
   const shared = letter + "manda";
   await host.getByLabel("Nombre", { exact: true }).fill(shared);
   await mobile.getByLabel("Nombre", { exact: true }).fill(shared.toLowerCase());
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth && innerWidth <= 390));
+  await mobile.getByLabel("Nombre", { exact: true }).press("Enter");
+  assert.equal(await mobile.locator(":focus").getAttribute("name"), "surname");
   await mobile.getByText("Respuestas guardadas").waitFor();
   await mobile.reload();
   await mobile.getByRole("heading", { name: "Ronda 1" }).waitFor();
   assert.equal(await mobile.getByLabel("Nombre", { exact: true }).inputValue(), shared.toLowerCase());
   await capture(mobile, "ronda-movil");
+  assert.ok(await mobile.getByRole("button", { name: "Stop" }).isVisible());
   await host.getByRole("button", { name: "Stop" }).click();
   await mobile.getByRole("heading", { name: "Respuestas de la ronda 1" }).waitFor();
   assert.equal(await host.getByText("5 pts", { exact: true }).count(), 2);
