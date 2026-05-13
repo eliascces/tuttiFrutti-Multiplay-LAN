@@ -40,3 +40,19 @@ test("vencer el reloj publica una sola revisión automática", async () => {
     assert.equal(room.round.rows[0].points, 10);
   } finally { clearTimeout(hold); }
 });
+
+
+test("el anfitrión pasa a quien sigue en línea y una sala vacía vence", () => {
+  let at = 100;
+  const lobby = createLobby({ now: () => at });
+  const first = {};
+  const second = {};
+  const { room, player } = lobby.create("Alba", first);
+  const other = lobby.join(room.code, "Noé", second).player;
+  lobby.disconnect(room, player, first);
+  assert.equal(room.host, other.id);
+  lobby.disconnect(room, other, second);
+  at += 601000;
+  lobby.sweep();
+  assert.throws(() => lobby.join(room.code, "Pía", {}), /caducó/);
+});
