@@ -18,7 +18,7 @@ export function matchActions({ now = Date.now, publish }) {
     round.timer.unref();
   }
   function draft(room, player, request) {
-    requireRoom(room?.round?.id === request.roundId, "Esa ronda ya no está disponible.");
+    requireRoom(room?.round && room.round.id === request.roundId, "Esa ronda ya no está disponible.");
     if (room.stage === "playing" && now() >= room.round.deadline) closeRound(room, null);
     requireRoom(room.stage === "playing", "La ronda ya cerró.");
     const round = room.round;
@@ -55,6 +55,7 @@ export function matchActions({ now = Date.now, publish }) {
 
   function challenge(room, player, request) {
     const row = reviewRow(room, request);
+    requireRoom(room.round.drafts.has(player.id), "Solo los participantes de esta ronda pueden impugnar.");
     const reason = cleanText(request.reason).slice(0, 120);
     requireRoom(row.playerId !== player.id && row.points > 0 && !row.challenge && reason, "Solo puedes impugnar otra respuesta válida y necesitas un motivo.");
     row.challenge = { reason, by: player.id, status: "pending" };

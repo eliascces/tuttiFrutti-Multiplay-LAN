@@ -33,7 +33,6 @@ function invitation() {
   url.searchParams.set("sala", room.code);
   return url.href;
 }
-let connectionStatus = "idle";
 let draftVersion = 0;
 let draftTimer;
 let draftPending = false;
@@ -44,7 +43,6 @@ let remembered = connection.remembered();
 const statusLabels = { connecting: "Conectando con la sala…", reconnecting: "Recuperando la conexión…", offline: "Se perdió la conexión con la sala.", online: "Conectado a la sala" };
 
 function setConnectionStatus(state) {
-  connectionStatus = state;
   if (state === "reconnecting") seenReconnection = true;
   const banner = document.querySelector("#connection");
   banner.hidden = state === "idle";
@@ -60,6 +58,7 @@ function setConnectionStatus(state) {
 }
 
 function receive(packet) {
+  if (packet.type === "session") remembered = connection.remembered();
   if (packet.type === "state") {
     const previousId = room?.round?.id;
     const previousHost = room?.host;
@@ -136,7 +135,6 @@ function answersSnapshot() {
 function closeRound() {
   if (active === "solo") { finishPractice(); return; }
   if (!room || active !== "playing") return;
-  clearTimeout(draftTimer);
   if (!connection.send({ type: "stop", roundId: room.round.id, answers: answersSnapshot() })) announce("No hay conexión con la sala.");
 }
 

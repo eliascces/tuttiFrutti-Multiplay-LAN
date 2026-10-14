@@ -15,6 +15,7 @@ export function connectGame(server) {
   }
 
   function dispatch(socket, request) {
+    if (socket.player && socket.player.connection !== socket) throw new RoomError("Esta sesión se abrió en otra pestaña.");
     if (request.type === "rematch") {
       match.rematch(socket.room, socket.player);
       return;

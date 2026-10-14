@@ -113,7 +113,7 @@ input[name="code"] { text-transform: uppercase; letter-spacing: .18em; font-vari
 .timer.urgent strong { color: var(--coral); }
 .round-tools { display: flex; align-items: center; gap: 16px; }
 .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 20px; margin-block: 10px; }
-.answers label { min-width: 0; border-bottom: 1px solid var(--line); padding-block: 8px 4px; }
+.answer-field { min-width: 0; border-bottom: 1px solid var(--line); padding-block: 8px 4px; }
 .word-status { min-height: 1.35rem; display: block; color: var(--muted); font-size: .77rem; margin-top: 3px; }
 
 
@@ -194,4 +194,10 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; }
 
 
 @media (max-width: 370px) { .site { padding-inline: 12px; } .setting-numbers { grid-template-columns: 1fr; } .home-actions { gap: 8px; } .home-actions .button { padding-inline: .85rem; } }
-@media (min-width: 850px) { .answers label { padding-block: 8px 9px; } }
+@media (min-width: 850px) { .answer-field { padding-block: 8px 9px; } }
+
+.answer-field label { display: block; margin-bottom: 6px; }
+
+
+.site-footer p { max-width: 56ch; margin: 6px 0 0; }
+.site-footer summary { min-height: 26px; }

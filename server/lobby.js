@@ -99,7 +99,7 @@ export function createLobby({ now = Date.now } = {}) {
   function resume(code, token, connection) {
     const room = get(code);
     const player = typeof token === "string" && [...room.players.values()].find(person => person.token === token);
-    requireRoom(player && (!player.disconnectedAt || now() - player.disconnectedAt <= 90000), "Tu sesión venció. Vuelve a unirte a la sala.");
+    requireRoom(player && (player.disconnectedAt == null || now() - player.disconnectedAt <= 90000), "Tu sesión venció. Vuelve a unirte a la sala.");
     const replaced = player.connection;
     player.connection = connection;
     player.disconnectedAt = null;

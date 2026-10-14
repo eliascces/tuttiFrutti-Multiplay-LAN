@@ -70,5 +70,9 @@ export function scoreRows(rows, letter) {
 
 export function rankPlayers(players) {
   const sorted = [...players].sort((a, b) => b.total - a.total);
-  return sorted.map((player, index) => ({ ...player, rank: sorted.findIndex(person => person.total === player.total) + 1 }));
+  let rank = 0;
+  return sorted.map((player, index) => {
+    if (player.total !== sorted[index - 1]?.total) rank = index + 1;
+    return { ...player, rank };
+  });
 }
