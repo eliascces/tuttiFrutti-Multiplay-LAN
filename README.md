@@ -1,82 +1,23 @@
-# Tutifruti
+# Tutifruti LAN
 
-La versión inicial permite practicar en el navegador. El modo LAN se construye en las siguientes etapas.
-Todas las recomendaciones son muy bienvenidas, Trate de documentar y comentar cada linea para dar un mejor entendimiento.
+Juego de palabras en español para practicar por tu cuenta o jugar entre dos y ocho personas en la misma red local.
 
-Un juego de palabras multijugador estilo "Stop" o "Scattergories" que funciona en tu red local. Perfecto para fiestas, reuniones familiares o clases.
+## Prueba local
 
+Instala Node.js 20 o posterior. En la carpeta del proyecto ejecuta:
 
-##  Características
+    npm ci
+    npm start
 
-###  Modos de Juego
-- **Individual**: Practica contra el tiempo
-- **Multijugador LAN**: Hasta 8 jugadores en la misma red
-- **Sistema de salas**: Crea/únete con códigos de 6 letras
+Abre http://127.0.0.1:3000 y elige **Practicar**. Abre una segunda ventana de navegador para probar una sala en el mismo equipo. Si el puerto está ocupado, inicia con la variable de entorno PORT ajustada a otro puerto.
 
-###  Sistema de Puntuación
--  **10 puntos** por respuesta única
--  **5 puntos** por respuesta duplicada
--  **0 puntos** por respuesta inválida
--  **Podio de ganadores** al finalizar
+## Jugar desde otros dispositivos
 
-###  Interfaz
-- Diseño responsive (funciona en móviles y desktop)
-- Validación visual en tiempo real
-- Temporizador con alertas
-- Selección personalizable de categorías
+1. Conecta todos los equipos a la misma red doméstica o de aula.
+2. El anfitrión inicia el servidor con **npm run lan**. La terminal imprime las direcciones de la red local.
+3. Crea una sala, comparte el enlace o la dirección LAN con el código y deja abierto el servidor.
+4. Los invitados abren esa dirección, escriben su nombre y se unen. El anfitrión inicia cuando todos están listos.
 
-##  Instalación Rápida
+Si un dispositivo no puede entrar, verifica la dirección LAN indicada en la terminal y que ambos equipos estén en la misma red. Las redes de invitados pueden aislar dispositivos entre sí.
 
-### Prerrequisitos
-- Node.js 18 o superior
-- Navegador moderno (Chrome, Firefox, Edge)
-- Dispositivos en la misma red WiFi
-
-## Pasos para su instalacion
-- Instalar dependencias, usa: npm install
-- Iniciar el servidor con: npm start o node server.js
-- Abrir haciendo ctr + click a traves de la url que te da en el terminal
-
-##  Jugar en Multijugador (LAN)
-- Para el host (quien crea la sala):
-- Ejecuta node server.js en tu computadora
-- Anota la IP que aparece (ej: 192.168.1.20)
-- Abre http://localhost:3000 en tu navegador
-- Crea una sala y comparte el código
-
-Para otros jugadores:
-- Conéctate a la misma red WiFi
-- Abre http://[IP-DEL-HOST]:3000 en tu navegador
-- Ejemplo: http://192.168.1.20:3000
-- Únete con el código de sala
-
-##  Acceso desde Móviles
-- Método 1: Usando la IP local (recomendado)
-- Asegúrate que el móvil esté en la misma WiFi
-- Abre el navegador en tu móvil
-- Ingresa: http://[IP-DE-TU-COMPUTADORA]:3000
-- Método 2: Usando ngrok (si hay problemas con firewall)
-- Descarga ngrok desde https://ngrok.com
-- Ejecuta: ngrok http 3000
-- Comparte la URL que aparece (ej: https://abc123.ngrok.io)
-
-
-##  Solución de Problemas
-- "No puedo acceder desde otro dispositivo"
-- Verifica la IP: Ejecuta ipconfig (Windows) o ifconfig (Mac/Linux)
-- Firewall: Asegúrate que el puerto 3000 esté abierto
-- Misma red: Ambos dispositivos deben estar en la misma WiFi
- "El servidor no inicia"
-- bash
-
-# Verifica que Node.js esté instalado
-- node --version
-
-# Verifica que no haya otro proceso usando el puerto 3000
-- netstat -ano | findstr :3000
-- "Error de módulos en el navegador"
-- Usa el servidor incluido (node server.js) en lugar de abrir el HTML directamente.
-- "WebSocket no se conecta"
-- Asegúrate que el servidor esté corriendo
-- Verifica la consola del navegador (F12 → Console)
-- Recarga la página
+La conexión de sala usa WebSocket en la misma dirección que la página. La ilustración y las fuentes se cargan desde el propio servidor.

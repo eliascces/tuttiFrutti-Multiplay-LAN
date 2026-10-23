@@ -42,7 +42,7 @@ export function lobby(room, address) {
     ${room.rematch ? '<p class="hint">Revancha. Se conservan las reglas de la mesa.</p>' : ""}
     <div class="invite">
       <div><span>Código de sala</span><strong id="room-code">${esc(room.code)}</strong></div>
-      <div><span>Dirección para invitar</span><a id="share-address" href="${esc(address)}">${esc(address)}</a></div>
+      <div><span>Enlace para invitar</span><a id="share-address" href="${esc(address)}">${esc(address)}</a></div>
       <button class="button secondary" data-action="copy">Copiar invitación</button>
     </div>
     <div class="lobby-grid"><section class="players"><h2>Mesa <small>${room.players.length}/8</small></h2>
