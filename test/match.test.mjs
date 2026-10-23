@@ -56,3 +56,21 @@ test("el anfitrión pasa a quien sigue en línea y una sala vacía vence", () =>
   lobby.sweep();
   assert.throws(() => lobby.join(room.code, "Pía", {}), /caducó/);
 });
+
+
+test("el anfitrión resuelve una impugnación y se recalculan los duplicados", () => {
+  const { room, player, other, match } = matchFixture(30);
+  const roundId = room.round.id;
+  const name = room.round.letter + "na";
+  match.draft(room, other, { roundId, answers: { name } });
+  match.stop(room, player, { roundId, answers: { name } });
+  const rowId = other.id + "/name";
+  match.challenge(room, player, { roundId, rowId, reason: "Revisar la categoría" });
+  assert.throws(() => match.advance(room, player, { roundId }), /pendientes/);
+  match.resolve(room, player, { roundId, rowId, accept: false });
+  assert.deepEqual(room.round.rows.filter(row => row.category === "name").map(row => row.points), [10,0]);
+  match.advance(room, player, { roundId });
+  assert.equal(player.total, 10);
+  assert.equal(other.total, 0);
+  clearTimeout(room.round.timer);
+});
