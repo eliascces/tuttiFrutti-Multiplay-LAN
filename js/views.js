@@ -61,13 +61,13 @@ export function categoryChecks(selected) {
 
 function settings(room) {
   const { categories, seconds, rounds } = room.settings;
-  if (room.host !== room.self) return `<section class="settings"><h2>Reglas de la sala</h2><p>${seconds} s · ${rounds} rondas</p><p>${categories.map(id => esc(categoryLabel(id))).join(" · ")}</p></section>`;
+  if (room.host !== room.self) return `<section class="settings"><h2>Reglas de la sala</h2><p>${seconds} s · ${rounds} ${rounds === 1 ? "ronda" : "rondas"}</p><p>${categories.map(id => esc(categoryLabel(id))).join(" · ")}</p></section>`;
   return `<form class="settings" id="settings-form">
     <h2>Ajustes de la mesa</h2>
     <div class="setting-numbers"><label>Segundos por ronda<input type="number" name="seconds" min="30" max="180" required value="${seconds}"></label><label>Rondas<input type="number" name="rounds" min="1" max="8" required value="${rounds}"></label></div>
     ${categoryChecks(categories)}
     <div class="actions"><button type="button" class="button primary" data-action="start" ${room.canStart ? "" : "disabled"}>Iniciar partida</button><button class="button secondary">Guardar ajustes</button></div>
-    <p class="hint">${room.canStart ? "Todos están listos." : "Se necesitan al menos dos personas listas."}</p>
+    <p class="hint" id="settings-status">${room.canStart ? "Todos están listos." : "Se necesitan al menos dos personas listas."}</p>
   </form>`;
 }
 

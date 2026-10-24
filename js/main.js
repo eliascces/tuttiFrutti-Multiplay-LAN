@@ -37,6 +37,7 @@ let draftVersion = 0;
 let draftTimer;
 let draftPending = false;
 let seenReconnection = false;
+let settingsDirty = false;
 const clock = serverClock();
 const connection = createConnection({ onPacket: receive, onStatus: setConnectionStatus });
 let remembered = connection.remembered();
@@ -62,6 +63,7 @@ function receive(packet) {
   if (packet.type === "state") {
     const previousId = room?.round?.id;
     const previousHost = room?.host;
+    if (JSON.stringify(room?.settings) !== JSON.stringify(packet.settings)) settingsDirty = false;
     room = packet;
     clock.sync(packet.now);
     const next = packet.stage;
@@ -95,7 +97,31 @@ function receive(packet) {
 function announce(text) { notice.textContent = text; }
 
 function render(focus = false) {
+  const settings = view.querySelector("#settings-form");
+  const form = !focus && settingsDirty && active === "lobby" && settings ? settings : null;
+  const values = form && new FormData(form);
+  const currentField = form?.contains(document.activeElement) ? document.activeElement : null;
+  const openChecks = !focus && active === "review"
+    ? [...view.querySelectorAll("details[open] .challenge-form")].map(form => [form.dataset.id, form.elements.reason.value])
+    : [];
   view.innerHTML = active === "home" ? home() : ["create", "join"].includes(active) ? entry(active === "join", inviteCode, remembered?.name) : active === "lobby" ? lobby(room, invitation()) : active === "playing" ? sheet({ ...room, label: "Ronda" }) : active === "review" ? review(room) : active === "finished" ? finished(room) : active === "practice" ? practiceMenu(practice.categories) : active === "solo" ? sheet({ round: practice.round, own: {}, canPlay: true, label: "Práctica" }) : active === "solo-result" ? practiceResult(practice) : "";
+  if (values && view.querySelector("#settings-form")) {
+    const refreshed = view.querySelector("#settings-form");
+    refreshed.elements.seconds.value = values.get("seconds");
+    refreshed.elements.rounds.value = values.get("rounds");
+    for (const input of refreshed.querySelectorAll('input[name="categories"]')) input.checked = values.getAll("categories").includes(input.value);
+    if (currentField) {
+      const replacement = [...refreshed.querySelectorAll("input")].find(input => input.name === currentField.name && (input.type !== "checkbox" || input.value === currentField.value));
+      replacement?.focus({ preventScroll: true });
+    }
+    refreshSettingsAction();
+  }
+  for (const [id, reason] of openChecks) {
+    const restored = view.querySelector('.challenge-form[data-id="' + CSS.escape(id) + '"]');
+    if (!restored) continue;
+    restored.closest("details").open = true;
+    restored.elements.reason.value = reason;
+  }
   updateClock();
   if (focus) {
     const destination = view.querySelector(".entry input") ?? view.querySelector("[data-title]");
@@ -109,8 +135,24 @@ function setWordFeedback(input, letter) {
   document.getElementById(input.getAttribute("aria-describedby")).textContent = input.value.trim() ? verdict.reason : "";
 }
 
+function refreshSettingsAction() {
+  const start = view.querySelector('[data-action="start"]');
+  if (!start) return;
+  start.disabled = settingsDirty || !room.canStart;
+  view.querySelector("#settings-status").textContent = settingsDirty ? "Guarda los ajustes para iniciar." : room.canStart ? "Todos están listos." : "Se necesitan al menos dos personas listas.";
+}
+
 document.addEventListener("input", event => {
   const input = event.target;
+  if (input.form?.id === "settings-form") {
+    const settings = new FormData(input.form);
+    const current = room.settings;
+    settingsDirty = Number(settings.get("seconds")) !== current.seconds ||
+      Number(settings.get("rounds")) !== current.rounds ||
+      settings.getAll("categories").join(",") !== current.categories.join(",");
+    refreshSettingsAction();
+    return;
+  }
   if (input.form?.id !== "answers") return;
   const isSolo = active === "solo";
   setWordFeedback(input, isSolo ? practice.round.letter : room.round.letter);
@@ -159,6 +201,7 @@ window.visualViewport?.addEventListener("resize", () => {
 });
 
 function show(next) {
+  settingsDirty = false;
   clearTimeout(draftTimer);
   draftPending = false;
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -228,6 +271,7 @@ document.addEventListener("submit", event => {
     event.preventDefault();
     const data = new FormData(event.target);
     if (!connection.send({ type: "configure", categories: data.getAll("categories"), seconds: Number(data.get("seconds")), rounds: Number(data.get("rounds")) })) announce("No hay conexión con la sala.");
+    else if (settingsDirty) view.querySelector("#settings-status").textContent = "Guardando los ajustes…";
     return;
   }
   if (event.target.id !== "entry-form") return;

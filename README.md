@@ -37,3 +37,6 @@ La conexión de sala usa WebSocket en la misma dirección que la página. La ilu
 - **npm test** comprueba reglas, tiempo, salas, puntuación y reconexión.
 - **node scripts/check-start.mjs** comprueba el arranque y la entrega de recursos.
 - **npx playwright install chromium** prepara el navegador para **npm run test:browser**. Si ya tienes Chromium, puedes pasar la ruta al ejecutable mediante TUTTI_CHROME.
+
+
+Para cotejar el historial con el cronograma, ejecuta **node scripts/check-schedule.mjs ../cronograma-tutifruti-lan.json**.

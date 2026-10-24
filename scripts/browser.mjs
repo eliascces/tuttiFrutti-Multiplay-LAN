@@ -80,11 +80,13 @@ async function multiplayer() {
   await joinAs(mobile, code, "José");
   await host.getByText("José", { exact: true }).waitFor();
   await host.getByLabel("Rondas", { exact: true }).fill("1");
+  await mobile.getByRole("button", { name: "Estoy listo" }).click();
+  await host.getByText("Listo", { exact: true }).waitFor();
+  assert.equal(await host.getByLabel("Rondas", { exact: true }).inputValue(), "1");
   await host.getByRole("button", { name: "Guardar ajustes" }).click();
-  await mobile.getByText("120 s · 1 rondas").waitFor();
+  await mobile.getByText("120 s · 1 ronda").waitFor();
   await capture(host, "sala");
   await host.getByRole("button", { name: "Estoy listo" }).click();
-  await mobile.getByRole("button", { name: "Estoy listo" }).click();
   await host.getByRole("button", { name: "Iniciar partida" }).click();
   await mobile.getByRole("heading", { name: "Ronda 1" }).waitFor();
   const letter = await host.locator(".letter strong").textContent();
